@@ -22,6 +22,18 @@ class WalkForwardStudyTest {
         assertThrows(IllegalArgumentException.class, () -> WalkForwardStudy.split(candles(100), .8, .3));
     }
 
+    @Test void shortEnabledWalkForwardUsesACombinedHalfCapitalPortfolio() {
+        var config = new BacktestConfig(.5, .001, .0005, false, false, false, false,
+            false, true, 0, 0, Double.POSITIVE_INFINITY, 20, 45, 68);
+
+        var reports = WalkForwardStudy.evaluate(WalkForwardStudy.split(candles(350), .6, .2),
+            dev.cvalente.trading.domain.StrategyType.DAY, 10_000, config);
+
+        assertEquals(3, reports.size());
+        assertTrue(reports.stream().allMatch(r -> r.strategy().equals("DAY_LONG_SHORT")));
+        assertTrue(reports.stream().allMatch(r -> r.initialEquity() == 10_000));
+    }
+
     private static List<Candle> candles(int n) {
         List<Candle> result = new ArrayList<>();
         for (int i = 0; i < n; i++) { BigDecimal p = BigDecimal.valueOf(100 + i);

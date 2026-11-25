@@ -14,25 +14,13 @@ public final class ExecutionModel {
      */
     public static Optional<Exit> existingPosition(double open, double low, double high,
                                                    double stop, double target, double slippage) {
-        validatePrices(open, low, high, stop, target);
-        validateSlippage(slippage);
-        if (open <= stop) return Optional.of(new Exit("STOP_GAP", open * (1 - slippage)));
-        if (low <= stop) return Optional.of(new Exit("STOP", stop * (1 - slippage)));
-        if (high >= target) return Optional.of(new Exit("TARGET", target * (1 - slippage)));
-        return Optional.empty();
+        return dev.cvalente.trading.execution.ExecutionPolicy.existingLong(open, low, high, stop, target, slippage).map(e -> new Exit(e.reason(), e.price()));
     }
 
     /** Evaluates a stop on the candle where the position was entered. */
     public static Optional<Exit> entryBar(double open, double low, double stop,
                                           double slippage) {
-        if (!Double.isFinite(open) || !Double.isFinite(low) || !Double.isFinite(stop) ||
-            open <= 0 || low <= 0 || stop <= 0 || low > open) {
-            throw new IllegalArgumentException("Invalid entry-bar execution prices");
-        }
-        validateSlippage(slippage);
-        if (low > stop) return Optional.empty();
-        double reference = open <= stop ? open : stop;
-        return Optional.of(new Exit("ENTRY_BAR_STOP", reference * (1 - slippage)));
+        return dev.cvalente.trading.execution.ExecutionPolicy.entryLong(open, low, stop, slippage).map(e -> new Exit(e.reason(), e.price()));
     }
 
     private static void validatePrices(double open, double low, double high,

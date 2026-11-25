@@ -33,7 +33,7 @@ class ResearchControllerIntegrationTest {
 
     @Test void backtestEndpointAcceptsResearchConfigurationAndReturnsMetrics() throws Exception {
         when(candles.load("BTCUSDT", "15m", 100)).thenReturn(new CandleHistoryService.History(flatCandles(100), 0, 100, true));
-        when(history.save(eq("BTCUSDT"), eq("15m"), eq(.001), eq(.0005), any())).thenReturn(17L);
+        when(history.save(eq("BTCUSDT"), eq("15m"), eq(.001), eq(.0005), any(), any())).thenReturn(17L);
 
         mvc.perform(get("/api/v1/research/backtest")
                 .param("symbol", "BTCUSDT").param("strategy", "DAY").param("candles", "100")
@@ -47,7 +47,7 @@ class ResearchControllerIntegrationTest {
             .andExpect(jsonPath("$.report.strategy").value("DAY_SHORT"))
             .andExpect(jsonPath("$.report.expectancy").value(0))
             .andExpect(jsonPath("$.report.randomBenchmarkPercent").exists());
-        verify(history).save(eq("BTCUSDT"), eq("15m"), eq(.001), eq(.0005), any());
+        verify(history).save(eq("BTCUSDT"), eq("15m"), eq(.001), eq(.0005), any(), any());
     }
 
     @Test void incompleteHistoryIsReturnedAsBadRequest() throws Exception {
@@ -78,6 +78,20 @@ class ResearchControllerIntegrationTest {
             .andExpect(jsonPath("$.longOnly.strategy").value("DAY"))
             .andExpect(jsonPath("$.shortOnly.strategy").value("DAY_SHORT"))
             .andExpect(jsonPath("$.combined.strategy").value("DAY_LONG_SHORT"));
+    }
+
+    @Test void multiWindowWalkForwardUsesContiguousNonOverlappingWindows() throws Exception {
+        when(candles.load("BTCUSDT", "15m", 700))
+            .thenReturn(new CandleHistoryService.History(flatCandles(700), 0, 700, true));
+
+        mvc.perform(get("/api/v1/research/walk-forward/multi-window")
+                .param("symbols", "BTCUSDT").param("strategy", "DAY")
+                .param("candlesPerWindow", "350").param("windows", "2"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.windows").value(2))
+            .andExpect(jsonPath("$.cells.length()").value(6))
+            .andExpect(jsonPath("$.cells[0].window").value(1))
+            .andExpect(jsonPath("$.cells[3].window").value(2));
     }
 
     @Test void tradesCsvEndpointReturnsHeaderAndTradeRows() throws Exception {

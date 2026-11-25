@@ -3,6 +3,7 @@ package dev.cvalente.trading.research;
 import dev.cvalente.trading.domain.Candle;
 import dev.cvalente.trading.domain.StrategyType;
 import dev.cvalente.trading.strategy.CrossoverSignalPolicy;
+import dev.cvalente.trading.strategy.Indicators;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -17,7 +18,12 @@ public final class ShortReplayBacktester {
             throw new IllegalArgumentException("Invalid short backtest inputs");
         double cash = initial, qty = 0, entry = 0, stop = 0, target = 0, entryCost = 0, entryFee = 0, fees = 0;
         int entryIndex = -1;
+        int cooldownUntil = -1;
+        double entryAdx = Double.NaN, entryRsi = Double.NaN, entryRelativeVolume = Double.NaN, entryEmaDistance = Double.NaN;
+        String entryRegime = "UNKNOWN";
         List<ReplayBacktester.Trade> trades = new ArrayList<>();
+        List<Double> equityCurve = new ArrayList<>();
+        List<Double> exposureCurve = new ArrayList<>();
         PerformanceMetrics.DrawdownTracker drawdown = new PerformanceMetrics.DrawdownTracker(initial);
         for (int i = 62; i < candles.size(); i++) {
             Candle current = candles.get(i);
@@ -32,18 +38,23 @@ public final class ShortReplayBacktester {
                 if (reason != null) {
                     double gross = qty * (entry - exit), exitFee = qty * exit * config.fee();
                     double pnl = gross - exitFee - entryCost;
-                    cash += qty * entry + pnl; fees += exitFee;
+                    // Entry fees were already deducted when the short was opened.
+                    // On close, realize only the short price difference and exit fee.
+                    cash += gross - exitFee; fees += exitFee;
                     trades.add(new ReplayBacktester.Trade(entryIndex, i, candles.get(entryIndex).openTime(), current.openTime(),
-                        entry, stop, target, exit, -qty, entryFee, exitFee, pnl, reason));
+                        entry, stop, target, exit, -qty, entryFee, exitFee, pnl, reason,
+                        entryAdx, entryRsi, entryRelativeVolume, entryEmaDistance, entryRegime));
+                    if (reason.contains("STOP")) cooldownUntil = i + config.cooldownAfterStopCandles();
                     qty = 0;
                 }
                 if (qty > 0 && config.maxHoldingCandles() > 0 && i - entryIndex >= config.maxHoldingCandles()) {
                     double timeExit = open * (1 + config.slippage());
                     double gross = qty * (entry - timeExit), exitFee = qty * timeExit * config.fee();
                     double pnl = gross - exitFee - entryCost;
-                    cash += qty * entry + pnl; fees += exitFee;
+                    cash += gross - exitFee; fees += exitFee;
                     trades.add(new ReplayBacktester.Trade(entryIndex, i, candles.get(entryIndex).openTime(), current.openTime(),
-                        entry, stop, target, timeExit, -qty, entryFee, exitFee, pnl, "TIME_EXIT"));
+                        entry, stop, target, timeExit, -qty, entryFee, exitFee, pnl, "TIME_EXIT",
+                        entryAdx, entryRsi, entryRelativeVolume, entryEmaDistance, entryRegime));
                     qty = 0;
                 }
                 if (qty > 0 && config.trailingStopAtr() > 0) {
@@ -51,22 +62,30 @@ public final class ShortReplayBacktester {
                     if (Double.isFinite(trail)) stop = Math.min(stop, trail);
                 }
             }
-            if (qty == 0 && CrossoverSignalPolicy.decision(candles, i - 1, strategy) == CrossoverSignalPolicy.Decision.EXIT) {
+            if (qty == 0 && i > cooldownUntil && eligibleShortEntry(candles, i - 1, strategy, config)) {
                 double fill = open * (1 - config.slippage());
-                double atr = atr(candles, i - 1, 14), distance = 2 * atr;
-                stop = fill + distance; target = fill - 2 * distance;
+                double atr = atr(candles, i - 1, 14), distance = config.stopAtr() * atr;
+                stop = fill + distance;
+                target = fill - config.targetAtr() * atr;
                 double riskPerUnit = stop * (1 + config.fee()) - fill * (1 - config.fee());
                 if (atr > 0 && riskPerUnit > 0) {
                     qty = Math.min((cash * config.riskPercent() / 100) / riskPerUnit,
                         cash / (fill * (1 + config.fee())));
                     if (qty > 0 && Double.isFinite(qty)) {
                         entry = fill; entryIndex = i; entryCost = qty * fill * config.fee();
+                        entryAdx = adx(candles, i - 1, 14);
+                        entryRsi = Indicators.rsi(candles.subList(0, i), 14).doubleValue();
+                        entryRelativeVolume = relativeVolume(candles, i - 1);
+                        entryEmaDistance = emaDistance(candles, i - 1, strategy);
+                        entryRegime = higherTrend(candles, i - 1, strategy) ? "BULLISH" : "BEARISH_OR_NEUTRAL";
                         entryFee = entryCost; fees += entryFee; cash -= entryCost;
                     }
                 }
             }
             double equity = cash + (qty > 0 ? qty * (entry - current.close().doubleValue()) : 0);
             drawdown.observe(Math.max(0, equity));
+            equityCurve.add(equity);
+            exposureCurve.add(qty > 0 ? qty * current.open().doubleValue() : 0);
         }
         double finalClose = candles.get(candles.size() - 1).close().doubleValue();
         double finalEquity = cash + (qty > 0 ? qty * (entry - finalClose) : 0);
@@ -77,7 +96,7 @@ public final class ShortReplayBacktester {
             BenchmarkMetrics.randomLongFlatPercent(candles, 42, .5), metrics.winRatePercent(), metrics.profitFactor(),
             drawdown.maxDrawdownPercent(), fees, metrics.expectancy(), metrics.averageGain(), metrics.averageLoss(),
             metrics.averageDurationSeconds(), metrics.maxConsecutiveLosses(), List.copyOf(trades),
-            "Short-only historical simulation; next-open fills, conservative stop-first policy.");
+            "Short-only historical simulation; next-open fills, conservative stop-first policy.", List.copyOf(equityCurve), List.copyOf(exposureCurve));
     }
 
     private static double atr(List<Candle> candles, int end, int period) {
@@ -88,5 +107,81 @@ public final class ShortReplayBacktester {
             total += Math.max(high - low, Math.max(Math.abs(high - previous), Math.abs(low - previous)));
         }
         return total / period;
+    }
+
+    /** Short-side filters are deliberately asymmetric: shorts require a bearish regime. */
+    private static boolean eligibleShortEntry(List<Candle> candles, int end, StrategyType strategy,
+                                               BacktestConfig config) {
+        int signalEnd = end - config.entryConfirmationCandles();
+        if (signalEnd < 0 || CrossoverSignalPolicy.decision(candles, signalEnd, strategy) != CrossoverSignalPolicy.Decision.EXIT)
+            return false;
+        if (config.entryConfirmationCandles() > 0) {
+            double close = candles.get(end).close().doubleValue();
+            double fast = Indicators.ema(candles.subList(0, end + 1), CrossoverSignalPolicy.fastPeriod(strategy)).doubleValue();
+            double slow = Indicators.ema(candles.subList(0, end + 1), CrossoverSignalPolicy.slowPeriod(strategy)).doubleValue();
+            if (close >= fast || fast >= slow) return false;
+        }
+        if (config.adxFilter() && config.rsiFilter() && config.volumeFilter() && !momentumShort(candles, end, strategy)) return false;
+        double close = candles.get(end).close().doubleValue();
+        double ema = Indicators.ema(candles.subList(0, end + 1), CrossoverSignalPolicy.fastPeriod(strategy)).doubleValue();
+        if (config.maxEmaDistancePercent() < Double.POSITIVE_INFINITY &&
+            100 * Math.abs(close - ema) / ema > config.maxEmaDistancePercent()) return false;
+        if (config.rsiFilter()) {
+            double rsi = Indicators.rsi(candles.subList(0, end + 1), 14).doubleValue();
+            if (rsi < config.shortMinRsi() || rsi > config.shortMaxRsi()) return false;
+        }
+        if (config.volumeFilter()) {
+            double average = Indicators.averageQuoteVolume(candles.subList(0, end + 1), Math.min(20, end + 1)).doubleValue();
+            if (candles.get(end).quoteVolume().doubleValue() <= average) return false;
+            if (relativeVolume(candles, end) > config.maxRelativeVolume()) return false;
+        }
+        if (Double.isFinite(config.maxEntryRangeAtr()) &&
+            (candles.get(end).high().doubleValue() - candles.get(end).low().doubleValue()) /
+                atr(candles, end, 14) > config.maxEntryRangeAtr()) return false;
+        if (config.adxFilter() && adx(candles, end, 14) < config.minAdx()) return false;
+        if ((config.higherTimeframeTrend() || config.avoidBearishRegime()) && higherTrend(candles, end, strategy))
+            return false;
+        return true;
+    }
+
+    private static boolean momentumShort(List<Candle> candles, int end, StrategyType strategy) {
+        if (end < 22) return false;
+        double currentAdx = adx(candles, end, 14), previousAdx = adx(candles, end - 1, 14);
+        double rsi = Indicators.rsi(candles.subList(0, end + 1), 14).doubleValue();
+        double fast = Indicators.ema(candles.subList(0, end + 1), CrossoverSignalPolicy.fastPeriod(strategy)).doubleValue();
+        double previousFast = Indicators.ema(candles.subList(0, end), CrossoverSignalPolicy.fastPeriod(strategy)).doubleValue();
+        return currentAdx > previousAdx && rsi < 50 && fast < previousFast && relativeVolume(candles, end) >= 1.0;
+    }
+
+    private static boolean higherTrend(List<Candle> candles, int end, StrategyType strategy) {
+        int step = strategy == StrategyType.DAY ? 4 : 6;
+        List<Candle> sampled = new ArrayList<>();
+        for (int i = step - 1; i <= end; i += step) sampled.add(candles.get(i));
+        if (sampled.size() < 21) return false;
+        return Indicators.ema(sampled, 9).compareTo(Indicators.ema(sampled, 21)) > 0;
+    }
+
+    private static double adx(List<Candle> candles, int end, int period) {
+        if (end < period * 2) return 0;
+        double tr = 0, movement = 0;
+        for (int i = end - period + 1; i <= end; i++) {
+            double high = candles.get(i).high().doubleValue(), low = candles.get(i).low().doubleValue();
+            double previous = candles.get(i - 1).close().doubleValue();
+            tr += Math.max(high - low, Math.max(Math.abs(high - previous), Math.abs(low - previous)));
+            movement += Math.abs(candles.get(i).close().doubleValue() - previous);
+        }
+        return tr == 0 ? 0 : 100 * movement / tr;
+    }
+
+    private static double relativeVolume(List<Candle> candles, int end) {
+        int from = Math.max(0, end - 19);
+        double average = candles.subList(from, end + 1).stream().mapToDouble(x -> x.quoteVolume().doubleValue()).average().orElse(0);
+        return average == 0 ? 0 : candles.get(end).quoteVolume().doubleValue() / average;
+    }
+
+    private static double emaDistance(List<Candle> candles, int end, StrategyType strategy) {
+        double close = candles.get(end).close().doubleValue();
+        double ema = Indicators.ema(candles.subList(0, end + 1), CrossoverSignalPolicy.fastPeriod(strategy)).doubleValue();
+        return ema == 0 ? 0 : 100 * Math.abs(close - ema) / ema;
     }
 }
