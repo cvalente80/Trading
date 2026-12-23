@@ -133,6 +133,12 @@ fills; ordens, fills e posições são persistidos em PostgreSQL.
 O endpoint `/api/v1/paper/signals/evaluate` liga o `SignalEngine` ao broker:
 regista todos os sinais e cria ordens simuladas para entradas e saídas elegíveis.
 
+## Investigação arquivada
+
+A experiência DAY long-only de 15 minutos com EMA 9/21 foi encerrada para uso
+com capital real após os testes fora da amostra. A decisão, os parâmetros fixados
+e os relatórios estão no [arquivo da estratégia](backend/research/archive/day-long-only-15m/README.md).
+
 ## Princípios de investigação
 1. Nunca otimizar e avaliar no mesmo período.
 2. Incluir fee, spread e slippage em todos os resultados.

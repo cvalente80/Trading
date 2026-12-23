@@ -1,0 +1,321 @@
+{
+  "experimentId": "EXP-009",
+  "selectedAtUtc": "2026-12-23T23:45:50Z",
+  "protocolSha256": "c797402b28c9c93f4f17b3c3840b2e3f168986208401dd5b7168d907ed6bf8cd",
+  "trainingScoresSha256": "1706344117b2813f6f31c3409b2a5ec0755fd83e5729f393487baa62a6802d5f",
+  "trainingCandlesSha256": {
+    "train1/BTCUSDT": "c8024d22607dca4b6edeb7a6642ec9bbb2b03dbcb02b52c0d26f71a48bbcd595",
+    "train1/ETHUSDT": "ba44944a4ed2d8dec3c3aea1c92866916937c14a06fe66f16248bfd62a457b44",
+    "train1/SOLUSDT": "5ead06b4318fdbc2e44c260cbed34a5bacd30946b50bf7a1922b2e1e87e8d0a3",
+    "train2/BTCUSDT": "3579bb7a206b8abde7115b37097ce505d5aeb2d5d55910abe03f8efbbc04b986",
+    "train2/ETHUSDT": "a03840fb6602ff8daa21eee169c2426e4441d4ba1133266ac4e1e48836d9f791",
+    "train2/SOLUSDT": "8962e4d33021cffbb4d17b23f2b3890aa3c5098753f716b8c285ae73bb49fefc"
+  },
+  "drawdownLimitPercent": 4.0,
+  "riskPercent": 0.25,
+  "selectedRule": {
+    "entryConfirmationCandles": 1,
+    "stopAtr": 3.0,
+    "targetAtr": 4.0
+  },
+  "selectedTrainingSummary": {
+    "meanNetReturnPercent": -1.5281072260593442,
+    "worstDrawdownPercent": 2.6581874084865786,
+    "totalCompletedTrades": 149,
+    "fewestTradesInAnySymbolWindow": 21,
+    "eligible": true
+  },
+  "selectedTrainingCells": [
+    {
+      "window": "train1",
+      "symbol": "BTCUSDT",
+      "netReturn": -2.2654881564955764,
+      "drawdown": 2.643189664264979,
+      "trades": 22,
+      "expectancy": -10.297673438616487,
+      "profitFactor": 0.20399044634073463,
+      "buyHold": -19.279070917531925,
+      "fees": 112.1497927289725,
+      "finalEquity": 9773.451184350442
+    },
+    {
+      "window": "train1",
+      "symbol": "ETHUSDT",
+      "netReturn": -1.9609293762473112,
+      "drawdown": 2.325623129044147,
+      "trades": 23,
+      "expectancy": -8.525779896727292,
+      "profitFactor": 0.29717667828493965,
+      "buyHold": -21.85523961026048,
+      "fees": 85.68297612552028,
+      "finalEquity": 9803.907062375269
+    },
+    {
+      "window": "train1",
+      "symbol": "SOLUSDT",
+      "netReturn": -0.9929809311848281,
+      "drawdown": 1.2134397025074328,
+      "trades": 21,
+      "expectancy": -4.728480624689707,
+      "profitFactor": 0.5975435486040989,
+      "buyHold": -13.71932793424394,
+      "fees": 65.41907897833661,
+      "finalEquity": 9900.701906881517
+    },
+    {
+      "window": "train2",
+      "symbol": "BTCUSDT",
+      "netReturn": -2.277663889015491,
+      "drawdown": 2.6581874084865786,
+      "trades": 27,
+      "expectancy": -8.43579218153905,
+      "profitFactor": 0.29040983713127694,
+      "buyHold": 9.760992883995701,
+      "fees": 188.35885137842308,
+      "finalEquity": 9772.23361109845
+    },
+    {
+      "window": "train2",
+      "symbol": "ETHUSDT",
+      "netReturn": -0.5479886301096082,
+      "drawdown": 2.013671388523537,
+      "trades": 28,
+      "expectancy": -1.9571022503914068,
+      "profitFactor": 0.8058003928977043,
+      "buyHold": 24.49256440467471,
+      "fees": 134.62709090542583,
+      "finalEquity": 9945.201136989039
+    },
+    {
+      "window": "train2",
+      "symbol": "SOLUSDT",
+      "netReturn": -1.1235923733032505,
+      "drawdown": 1.9649936961971715,
+      "trades": 28,
+      "expectancy": -4.0128299046544464,
+      "profitFactor": 0.6460081177888803,
+      "buyHold": 7.476897227667334,
+      "fees": 110.12009842576195,
+      "finalEquity": 9887.640762669675
+    }
+  ],
+  "eligibleConfigurations": 13,
+  "trainingRanking": [
+    {
+      "rule": {
+        "entryConfirmationCandles": 1,
+        "stopAtr": 3.0,
+        "targetAtr": 4.0
+      },
+      "meanNetReturnPercent": -1.5281072260593442,
+      "worstDrawdownPercent": 2.6581874084865786,
+      "totalCompletedTrades": 149,
+      "fewestTradesInAnySymbolWindow": 21,
+      "eligible": true
+    },
+    {
+      "rule": {
+        "entryConfirmationCandles": 0,
+        "stopAtr": 3.0,
+        "targetAtr": 4.0
+      },
+      "meanNetReturnPercent": -1.5817157596070424,
+      "worstDrawdownPercent": 3.393814810812293,
+      "totalCompletedTrades": 159,
+      "fewestTradesInAnySymbolWindow": 21,
+      "eligible": true
+    },
+    {
+      "rule": {
+        "entryConfirmationCandles": 1,
+        "stopAtr": 3.0,
+        "targetAtr": 3.0
+      },
+      "meanNetReturnPercent": -1.6138673443950535,
+      "worstDrawdownPercent": 2.8921414768263167,
+      "totalCompletedTrades": 149,
+      "fewestTradesInAnySymbolWindow": 21,
+      "eligible": true
+    },
+    {
+      "rule": {
+        "entryConfirmationCandles": 0,
+        "stopAtr": 3.0,
+        "targetAtr": 3.0
+      },
+      "meanNetReturnPercent": -1.744111881521156,
+      "worstDrawdownPercent": 3.606473662903242,
+      "totalCompletedTrades": 159,
+      "fewestTradesInAnySymbolWindow": 21,
+      "eligible": true
+    },
+    {
+      "rule": {
+        "entryConfirmationCandles": 0,
+        "stopAtr": 2.5,
+        "targetAtr": 4.0
+      },
+      "meanNetReturnPercent": -1.78289641780842,
+      "worstDrawdownPercent": 3.915882971970703,
+      "totalCompletedTrades": 159,
+      "fewestTradesInAnySymbolWindow": 21,
+      "eligible": true
+    },
+    {
+      "rule": {
+        "entryConfirmationCandles": 1,
+        "stopAtr": 3.0,
+        "targetAtr": 2.0
+      },
+      "meanNetReturnPercent": -1.8379250931039408,
+      "worstDrawdownPercent": 3.2212954543128434,
+      "totalCompletedTrades": 149,
+      "fewestTradesInAnySymbolWindow": 21,
+      "eligible": true
+    },
+    {
+      "rule": {
+        "entryConfirmationCandles": 0,
+        "stopAtr": 3.0,
+        "targetAtr": 2.0
+      },
+      "meanNetReturnPercent": -1.8427002573741504,
+      "worstDrawdownPercent": 3.5165132756366124,
+      "totalCompletedTrades": 159,
+      "fewestTradesInAnySymbolWindow": 21,
+      "eligible": true
+    },
+    {
+      "rule": {
+        "entryConfirmationCandles": 1,
+        "stopAtr": 2.5,
+        "targetAtr": 4.0
+      },
+      "meanNetReturnPercent": -1.9717586345938714,
+      "worstDrawdownPercent": 3.237263326338159,
+      "totalCompletedTrades": 149,
+      "fewestTradesInAnySymbolWindow": 21,
+      "eligible": true
+    },
+    {
+      "rule": {
+        "entryConfirmationCandles": 1,
+        "stopAtr": 2.5,
+        "targetAtr": 3.0
+      },
+      "meanNetReturnPercent": -2.0249658402869315,
+      "worstDrawdownPercent": 3.4324167841915303,
+      "totalCompletedTrades": 149,
+      "fewestTradesInAnySymbolWindow": 21,
+      "eligible": true
+    },
+    {
+      "rule": {
+        "entryConfirmationCandles": 0,
+        "stopAtr": 2.5,
+        "targetAtr": 2.0
+      },
+      "meanNetReturnPercent": -2.0634137980911627,
+      "worstDrawdownPercent": 3.967772799310647,
+      "totalCompletedTrades": 159,
+      "fewestTradesInAnySymbolWindow": 21,
+      "eligible": true
+    },
+    {
+      "rule": {
+        "entryConfirmationCandles": 1,
+        "stopAtr": 2.0,
+        "targetAtr": 4.0
+      },
+      "meanNetReturnPercent": -2.113881987385017,
+      "worstDrawdownPercent": 3.5163489708899993,
+      "totalCompletedTrades": 149,
+      "fewestTradesInAnySymbolWindow": 21,
+      "eligible": true
+    },
+    {
+      "rule": {
+        "entryConfirmationCandles": 1,
+        "stopAtr": 2.0,
+        "targetAtr": 3.0
+      },
+      "meanNetReturnPercent": -2.238656677912454,
+      "worstDrawdownPercent": 3.732509298287996,
+      "totalCompletedTrades": 149,
+      "fewestTradesInAnySymbolWindow": 21,
+      "eligible": true
+    },
+    {
+      "rule": {
+        "entryConfirmationCandles": 1,
+        "stopAtr": 2.5,
+        "targetAtr": 2.0
+      },
+      "meanNetReturnPercent": -2.2540603751735557,
+      "worstDrawdownPercent": 3.734421137625666,
+      "totalCompletedTrades": 149,
+      "fewestTradesInAnySymbolWindow": 21,
+      "eligible": true
+    },
+    {
+      "rule": {
+        "entryConfirmationCandles": 0,
+        "stopAtr": 2.5,
+        "targetAtr": 3.0
+      },
+      "meanNetReturnPercent": -1.9667438628326854,
+      "worstDrawdownPercent": 4.147536653550679,
+      "totalCompletedTrades": 159,
+      "fewestTradesInAnySymbolWindow": 21,
+      "eligible": false
+    },
+    {
+      "rule": {
+        "entryConfirmationCandles": 0,
+        "stopAtr": 2.0,
+        "targetAtr": 4.0
+      },
+      "meanNetReturnPercent": -1.9781051715956695,
+      "worstDrawdownPercent": 4.245265876068482,
+      "totalCompletedTrades": 159,
+      "fewestTradesInAnySymbolWindow": 21,
+      "eligible": false
+    },
+    {
+      "rule": {
+        "entryConfirmationCandles": 0,
+        "stopAtr": 2.0,
+        "targetAtr": 3.0
+      },
+      "meanNetReturnPercent": -2.1755697205058655,
+      "worstDrawdownPercent": 4.499974312006571,
+      "totalCompletedTrades": 159,
+      "fewestTradesInAnySymbolWindow": 21,
+      "eligible": false
+    },
+    {
+      "rule": {
+        "entryConfirmationCandles": 0,
+        "stopAtr": 2.0,
+        "targetAtr": 2.0
+      },
+      "meanNetReturnPercent": -2.2894643887921506,
+      "worstDrawdownPercent": 4.3582091125208775,
+      "totalCompletedTrades": 159,
+      "fewestTradesInAnySymbolWindow": 21,
+      "eligible": false
+    },
+    {
+      "rule": {
+        "entryConfirmationCandles": 1,
+        "stopAtr": 2.0,
+        "targetAtr": 2.0
+      },
+      "meanNetReturnPercent": -2.511521189642694,
+      "worstDrawdownPercent": 4.071046037955518,
+      "totalCompletedTrades": 149,
+      "fewestTradesInAnySymbolWindow": 21,
+      "eligible": false
+    }
+  ]
+}
