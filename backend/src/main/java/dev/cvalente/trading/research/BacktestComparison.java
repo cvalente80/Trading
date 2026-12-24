@@ -21,6 +21,12 @@ public final class BacktestComparison {
         trades.sort(Comparator.comparingInt(ReplayBacktester.Trade::entryIndex));
         var metrics = PerformanceMetrics.trades(trades);
         double finalEquity = longOnly.finalEquity() + shortOnly.finalEquity();
+        List<Double> equityCurve = new ArrayList<>();
+        List<Double> exposureCurve = new ArrayList<>();
+        int curveSize = Math.min(longOnly.equityCurve().size(), shortOnly.equityCurve().size());
+        for (int i = 0; i < curveSize; i++) equityCurve.add(longOnly.equityCurve().get(i) + shortOnly.equityCurve().get(i));
+        int exposureSize = Math.min(longOnly.exposureCurve().size(), shortOnly.exposureCurve().size());
+        for (int i = 0; i < exposureSize; i++) exposureCurve.add(longOnly.exposureCurve().get(i) + shortOnly.exposureCurve().get(i));
         return new Result(longOnly, shortOnly, new ReplayBacktester.Report(
             strategy.name() + "_LONG_SHORT", candles.size(), initial, finalEquity,
             100 * (finalEquity / initial - 1), BenchmarkMetrics.buyAndHoldPercent(candles),
@@ -28,6 +34,6 @@ public final class BacktestComparison {
             metrics.profitFactor(), Math.max(longOnly.maxDrawdownPercent(), shortOnly.maxDrawdownPercent()),
             longOnly.totalFees() + shortOnly.totalFees(), metrics.expectancy(), metrics.averageGain(),
             metrics.averageLoss(), metrics.averageDurationSeconds(), metrics.maxConsecutiveLosses(),
-            List.copyOf(trades), "Combined 50/50 long-only and short-only sleeves."));
+            List.copyOf(trades), "Combined 50/50 long-only and short-only sleeves.", List.copyOf(equityCurve), List.copyOf(exposureCurve)));
     }
 }

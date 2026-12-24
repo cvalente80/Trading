@@ -1,0 +1,55 @@
+{
+  "experimentId": "EXP-008",
+  "frozenAtUtc": "2026-12-23T23:35:30Z",
+  "engineCommit": "86608dd47bbafbad1747660fc417c137b1a09560",
+  "engine": "ReplayBacktester",
+  "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "SOLUSDT"
+  ],
+  "marketData": "Binance Spot public klines",
+  "strategy": "DAY",
+  "interval": "15m",
+  "startInclusiveUtc": "2026-11-26T00:00:00Z",
+  "endExclusiveUtc": "2026-12-23T00:00:00Z",
+  "candlesPerSymbol": 2592,
+  "priorCheckpointUtc": "2026-11-25T00:59:57Z",
+  "latestPriorPersistedDayRunUtc": "2026-11-24T23:17:42.049371Z",
+  "latestPriorCachedCandleOpenUtc": "2026-11-25T00:30:00Z",
+  "evaluation": "Single untouched out-of-sample window. No fitting, changes or retries with different parameters after observing results.",
+  "initialEquityUsdtPerSymbol": 10000,
+  "riskPercent": 0.5,
+  "feePerFill": 0.001,
+  "slippagePerFill": 0.0005,
+  "separateSpreadModel": false,
+  "sharedConfiguration": {
+    "enableShort": false,
+    "avoidBearishRegime": true,
+    "higherTimeframeTrend": false,
+    "adxFilter": false,
+    "rsiFilter": false,
+    "volumeFilter": false,
+    "trailingStopAtr": 0,
+    "maxHoldingCandles": 0,
+    "cooldownAfterStopCandles": 0,
+    "maxEmaDistancePercent": "unlimited",
+    "maxRelativeVolume": "unlimited",
+    "maxEntryRangeAtr": "unlimited"
+  },
+  "candidate": {
+    "entryConfirmationCandles": 1,
+    "stopAtr": 2.5,
+    "targetAtr": 2.0
+  },
+  "baseline": {
+    "entryConfirmationCandles": 0,
+    "stopAtr": 2.0,
+    "targetAtr": 4.0
+  },
+  "drawdownLimitPercent": 4.0,
+  "drawdownLimitScope": "Every candidate symbol report must be at or below the limit, using the engine drawdown. Evaluation threshold only, no simulation stop.",
+  "drawdownLimitRationale": "Rounded worst drawdown previously recorded for the long-only candidate EXP-002.",
+  "returnCriterion": "The unweighted mean of the three candidate net returns must be strictly positive.",
+  "reporting": "Report both variants over identical candles and costs. Report per-symbol return, drawdown, trades, expectancy, profit factor, and buy-and-hold. Mean return across independently funded symbols, worst drawdown across symbols and trade-weighted expectancy. Run uses the engine warm-up and marks open positions to market at the final close."
+}

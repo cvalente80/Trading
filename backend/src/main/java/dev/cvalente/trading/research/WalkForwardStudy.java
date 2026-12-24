@@ -34,7 +34,9 @@ public final class WalkForwardStudy {
         List<ReplayBacktester.Report> reports = new ArrayList<>();
         for (List<Candle> period : List.of(window.train(), window.validation(), window.outOfSample())) {
             if (period.size() < 70) throw new IllegalArgumentException("Each walk-forward period needs 70 candles");
-            reports.add(ReplayBacktester.run(period, strategy, initial, config));
+            reports.add(config.enableShort()
+                ? BacktestComparison.run(period, strategy, initial, config).combined()
+                : ReplayBacktester.run(period, strategy, initial, config));
         }
         return List.copyOf(reports);
     }

@@ -1,0 +1,47 @@
+{
+  "protocolVersion": "oos-v1",
+  "status": "FROZEN_BEFORE_DATA_ACCESS",
+  "purpose": "Validar fora da amostra a configuração escolhida sem otimização no período OOS",
+  "symbols": ["BTCUSDT", "ETHUSDT", "SOLUSDT"],
+  "strategy": "DAY",
+  "interval": "15m",
+  "candlesPerWindow": 3000,
+  "windows": 3,
+  "trainFraction": 0.5,
+  "validationFraction": 0.2,
+  "fees": {
+    "fee": 0.001,
+    "slippage": 0.0005
+  },
+  "riskPercent": 0.5,
+  "frozenConfiguration": {
+    "entryConfirmationCandles": 1,
+    "stopAtr": 2.5,
+    "targetAtr": 2.0,
+    "enableShort": true,
+    "conservative": false,
+    "avoidBearishRegime": true
+  },
+  "baseline": {
+    "entryConfirmationCandles": 0,
+    "stopAtr": 2.0,
+    "targetAtr": 4.0,
+    "enableShort": false,
+    "conservative": false,
+    "avoidBearishRegime": true
+  },
+  "selectionRule": "Do not change frozenConfiguration after reading OOS results; compare against baseline using the same candles, costs and splits.",
+  "requiredMetrics": [
+    "netReturnPercent",
+    "maxDrawdownPercent",
+    "completedTrades",
+    "expectancy",
+    "profitFactor",
+    "sharpe",
+    "sortino",
+    "calmar",
+    "averageExposurePercent",
+    "maximumExposurePercent",
+    "maxConsecutiveLosses"
+  ]
+}

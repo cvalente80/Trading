@@ -1,0 +1,133 @@
+# Registo de experiências de walk-forward
+
+Este ficheiro é o diário persistente das experiências. Os resultados são simulados e não autorizam ordens reais.
+
+A investigação da variante DAY long-only de 15 minutos está encerrada. O [arquivo da estratégia](archive/day-long-only-15m/README.md) reúne a decisão de encerramento e os relatórios detalhados.
+
+## Protocolo comum
+
+- Pares: `BTCUSDT`, `ETHUSDT`, `SOLUSDT`
+- Estratégia: `DAY` (`15m`)
+- Fee: `0,1%`
+- Slippage: `0,05%`
+- Risco por trade: `0,5%`
+- Walk-forward: janelas contíguas, 50% treino / 20% validação / 30% OOS
+- Baseline fixo: confirmação `0`, stop `2 ATR`, target `4 ATR`, long-only
+- Métricas agregadas abaixo: soma dos retornos OOS, pior drawdown, soma de trades e média simples de expectancy/profit factor por célula OOS.
+
+## Resultados registados
+
+| ID | Configuração | Candles/janela | Lado | Retorno OOS total | Drawdown máx. | Trades | Expectancy média | Profit factor médio | Baseline comparável |
+|---|---|---:|---|---:|---:|---:|---:|---:|---|
+| EXP-001 | Baseline: confirmação 0 / stop 2 / target 4 | 2.000 | Long | -10,51% | 4,92% | 39 | -17,52 | 0,45 | — |
+| EXP-002 | Confirmação 1 / stop 2,5 / target 2 | 2.000 | Long | -9,07% | 4,00% | 38 | -18,17 | 0,21 | EXP-001 |
+| EXP-003 | Confirmação 1 / stop 2,5 / target 3 | 2.000 | Long | -9,94% | 4,41% | 38 | -19,21 | 0,28 | EXP-001 |
+| EXP-004 | Confirmação 1 / stop 2,5 / target 2 | 2.000 | Long + short | -8,42% | 4,00% | 87 | -9,06 | 0,36 | EXP-001 |
+| EXP-005 | Confirmação 1 / stop 2,5 / target 2 + filtros conservadores | 2.000 | Long + short | -0,51% | 0,44% | 4 | -5,71 | 0,00 | EXP-001 |
+| EXP-006 | Confirmação 1 / stop 2,5 / target 2 | 3.000 | Long + short | -6,54% | 2,50% | 103 | -6,59 | 0,45 | EXP-001 |
+| EXP-007 | OOS congelado; confirmação 1 / stop 2,5 / target 2 | 3.000 | Long + short | -6,54% | 2,50% | 103 | -6,59 | 0,45 | EXP-001 |
+
+## Conclusões sem ajuste retroativo
+
+- EXP-004 foi a melhor candidata no estudo de 2.000 candles por retorno, expectancy e número de trades, mas permaneceu negativa.
+- EXP-006 é a repetição da mesma configuração num OOS mais longo e continua negativa; por isso a configuração não está validada.
+- EXP-005 tem drawdown baixo, mas apenas 4 trades e profit factor 0; não é uma evidência robusta.
+- Nenhuma experiência deve ser promovida para capital real.
+
+## EXP-007 — métricas adicionais
+
+Resultado agregado registado: Sharpe médio `-1,31`, Sortino médio `-1,01`, Calmar médio `-0,45`, exposição média `11,14%`, exposição máxima `100%` e máximo de `6` perdas consecutivas. Estes valores foram calculados pela implementação disponível no endpoint no momento do registo; a revisão candle a candle deve substituir estes campos antes de usar métricas de risco como critério de seleção.
+
+## Revisão candle a candle
+
+Após a implementação da equity curve por candle, a repetição do OOS congelado produziu: retorno total `-7,11%`, drawdown máximo `2,97%`, `107` trades, expectancy média `-6,43`, profit factor médio `0,46`, Sharpe médio `-1,32`, Sortino médio `-0,46`, Calmar médio `-0,42`, exposição média reportada `0,46%`, exposição máxima `1,86%` e máximo de `7` perdas consecutivas. O baseline correspondente produziu retorno `-8,30%`, drawdown `3,27%`, `51` trades, expectancy `-18,40`, profit factor `0,58`, Sharpe `-0,97`, Sortino `-0,24`, Calmar `-0,41`, exposição média `0,49%`, exposição máxima `3,12%` e máximo de `7` perdas consecutivas.
+
+## Resultado final com exposição por notional
+
+Após a correção da exposição para notional efetivo por candle, o OOS congelado ficou em `-7,11%` de retorno, `2,97%` de drawdown, `107` trades, expectancy `-6,43`, profit factor `0,46`, Sharpe `-1,32`, Sortino `-0,46`, Calmar `-0,42`, exposição média `2,88%`, exposição máxima `50,10%` e `7` perdas consecutivas. O baseline ficou em `-8,30%`, `3,27%`, `51` trades, expectancy `-18,40`, profit factor `0,58`, Sharpe `-0,97`, Sortino `-0,24`, Calmar `-0,41`, exposição média `4,25%`, exposição máxima `99,19%` e `7` perdas consecutivas.
+
+Novos resultados devem ser acrescentados como nova linha, sem reescrever resultados anteriores.
+
+## EXP-008 — DAY long-only fora da amostra
+
+Janela de `2026-11-26T00:00:00Z` (inclusive) a `2026-12-23T00:00:00Z` (exclusive), posterior ao checkpoint de 25 de novembro. Foram validadas 2.592 velas fechadas de 15 minutos em cada par, sem lacunas nem sobreposições. Os preços e volumes vieram das [velas Spot da Binance](https://github.com/binance/binance-spot-api-docs/blob/master/rest-api.md#klinecandlestick-data).
+
+O [protocolo](oos-long-only-2026-12-23.json) foi registado às `2026-12-23T23:35:30Z` antes de obter as velas. Ambas as configurações usaram 10.000 USDT simulados por par, EMA 9/21, filtro de regime baixista, risco planeado de 0,50% por operação, comissão de 0,10% e slippage de 0,05% por execução. O replay usa o período inicial de cálculo de indicadores do motor e o slippage como único ajustamento de preço. O limite de drawdown de 4,00% por par e o retorno líquido médio positivo foram definidos como critérios de aprovação da candidata neste teste.
+
+| Par | Configuração (confirmação / stop ATR / objetivo ATR) | Retorno líquido | Drawdown máx. | Trades fechados | Resultado médio (USDT/trade) | Profit factor | Buy-and-hold bruto |
+|---|---|---:|---:|---:|---:|---:|---:|
+| BTCUSDT | Candidata (1 / 2,5 / 2) | −1,03% | 1,72% | 12 | −8,55 | 0,54 | −21,21% |
+| BTCUSDT | Referência (0 / 2 / 4) | −0,04% | 1,39% | 12 | −0,32 | 0,99 | −21,21% |
+| ETHUSDT | Candidata (1 / 2,5 / 2) | −1,33% | 2,36% | 11 | −12,11 | 0,47 | −9,31% |
+| ETHUSDT | Referência (0 / 2 / 4) | −1,30% | 2,18% | 9 | −14,46 | 0,50 | −9,31% |
+| SOLUSDT | Candidata (1 / 2,5 / 2) | −1,32% | 1,55% | 10 | −13,24 | 0,43 | −15,08% |
+| SOLUSDT | Referência (0 / 2 / 4) | −3,36% | 3,95% | 12 | −28,03 | 0,15 | −15,08% |
+
+| Configuração | Retorno líquido médio dos pares | Pior drawdown individual | Trades fechados | Resultado médio (USDT/trade) |
+|---|---:|---:|---:|---:|
+| Candidata | −1,23% | 2,36% | 33 | −11,16 |
+| Referência | −1,57% | 3,95% | 33 | −14,25 |
+
+A candidata passou o critério de drawdown e falhou o de retorno. O buy-and-hold bruto caiu em todos os pares neste período. O resultado médio agregado pondera cada trade por igual. A repetição do `ReplayBacktester` sobre as mesmas velas e os parâmetros fixados produziu resultados idênticos.
+
+As séries de velas foram exportadas em CSV com as colunas `open_time_utc,open,high,low,close,volume,quote_volume`.
+
+| Ficheiro | SHA-256 |
+|---|---|
+| Protocolo | `966e6f0e340fc5b641c99e6aaf6ddfbeb561ec066ce85873c0300f1eb6fb533b` |
+| BTCUSDT | `702a13251173235f18f78a45e0228be9e2bda7e3ac8b8cf13af245f07f663c2a` |
+| ETHUSDT | `7ed04f888125807590211006391f40562abeb7b5d0b2e99a2d41c5ef92a69415` |
+| SOLUSDT | `7476dff447562631dc23e524d4f22ea7ccea95ea6b16bf2a031aefa2fc88912c` |
+
+## EXP-009 — Afinação no treino e teste num segundo período histórico
+
+### Diagnóstico do EXP-008
+
+A candidata ganhou em 14 de 33 operações (42,42%). O ganho médio foi 24,08 USDT e a perda média foi 37,13 USDT. Os objetivos atingidos renderam 337,07 USDT líquidos. Os stops custaram 498,80 USDT e as saídas por cruzamento baixista custaram 206,60 USDT.
+
+| Componente nas 33 operações | BTCUSDT | ETHUSDT | SOLUSDT | Total |
+|---|---:|---:|---:|---:|
+| P&L antes dos custos (USDT) | +24,82 | +3,04 | −30,30 | −2,44 |
+| Comissões (USDT) | −84,98 | −90,87 | −68,08 | −243,93 |
+| Slippage (USDT) | −42,49 | −45,43 | −34,04 | −121,96 |
+| P&L líquido (USDT) | −102,65 | −133,26 | −132,42 | −368,33 |
+
+A decomposição mantém as quantidades e os pontos de entrada e saída do replay, removendo dos preços executados o slippage modelado e contabilizando as comissões à parte. Mostra o efeito dos custos nas operações observadas. O teste de uma relação diferente entre objetivo e stop inclui os efeitos sobre sinais executados, duração e dimensionamento.
+
+### Afinação
+
+Os dois blocos de treino vão de 1 a 28 de junho e de 29 de junho a 26 de julho de 2026, com 2.688 velas de 15 minutos por par em cada bloco. O período reservado começa a 27 de julho e termina a 22 de agosto, inclusive, depois do treino e antes da primeira vela de 15 minutos em cache dos estudos anteriores. É uma validação histórica com separação cronológica, realizada depois do EXP-008.
+
+A grelha tem 18 combinações de confirmação de 0 ou 1 vela, stop de 2/2,5/3 ATR e objetivo de 2/3/4 ATR. O critério de seleção é o maior retorno líquido médio entre os pares e blocos de treino, exigindo drawdown até 4,00% por par e bloco, pelo menos 24 operações no total e pelo menos uma operação em cada célula. Mantiveram-se EMA 9/21, filtro de regime baixista, comissão de 0,10% e slippage de 0,05% por execução. [Protocolo inicial](oos-long-only-tuning-2026-12-23.json)
+
+Com 0,50% de risco por operação, as 18 configurações excederam o limite no treino e tiveram retorno médio negativo. O menor pior drawdown foi 5,22% e o maior retorno médio foi −3,03%, ambos na configuração 1 / 3 / 4. A segunda passagem usou 0,25% de risco por operação na mesma grelha. A extensão foi registada antes de voltar a correr o treino e antes de obter qualquer vela do período reservado. [Extensão do protocolo](oos-long-only-risk-extension-2026-12-23.json)
+
+Com 0,25% de risco, 13 de 18 configurações cumpriram os critérios de drawdown e amostra no treino. A mais bem classificada usou uma vela de confirmação, stop de 3 ATR e objetivo de 4 ATR. Obteve −1,53% de retorno líquido médio, 2,66% de pior drawdown e 149 operações. A configuração foi congelada às `2026-12-23T23:45:50Z`, antes da aquisição das velas reservadas. [Seleção e classificação do treino](oos-long-only-selection-2026-12-23.json)
+
+### Resultado fora da amostra
+
+De 27 de julho a 22 de agosto de 2026, foram validadas 2.592 velas fechadas de 15 minutos por par, sem lacunas. Cada par começou com 10.000 USDT simulados. A tabela mostra a configuração escolhida no treino e o buy-and-hold bruto sobre as mesmas velas. [Velas Spot da Binance](https://github.com/binance/binance-spot-api-docs/blob/master/rest-api.md#klinecandlestick-data)
+
+| Par | Retorno líquido | Drawdown máx. | Trades fechados | Resultado médio (USDT/trade) | Profit factor | Buy-and-hold bruto |
+|---|---:|---:|---:|---:|---:|---:|
+| BTCUSDT | −4,45% | 4,51% | 28 | −15,89 | 0,12 | +18,16% |
+| ETHUSDT | −2,94% | 3,72% | 29 | −10,16 | 0,19 | +24,27% |
+| SOLUSDT | −2,71% | 3,76% | 33 | −8,21 | 0,37 | +22,48% |
+
+| Configuração | Risco por operação | Retorno líquido médio dos pares | Pior drawdown individual | Trades fechados | Resultado médio (USDT/trade) |
+|---|---:|---:|---:|---:|---:|
+| Candidata afinada (1 / 3 / 4) | 0,25% | −3,37% | 4,51% | 90 | −11,23 |
+| Regras do EXP-008 (1 / 2,5 / 2) | 0,25% | −3,62% | 5,07% | 90 | −12,06 |
+| Referência original (0 / 2 / 4) | 0,25% | −4,52% | 6,10% | 103 | −13,18 |
+| EXP-008 com risco original (1 / 2,5 / 2) | 0,50% | −6,87% | 9,47% | 90 | −22,91 |
+
+A candidata falhou os dois critérios fora da amostra. O BTCUSDT ultrapassou o limite de 4,00% de drawdown e o retorno líquido médio foi negativo. A candidata melhorou o retorno médio em 0,25 pontos percentuais face às regras do EXP-008 ao mesmo risco. Nas 90 operações de cada variante, a mudança nas regras reduziu os custos em 95,59 USDT e o resultado bruto piorou em 20,80 USDT. Na candidata, o P&L bruto foi −214,28 USDT e as comissões e o slippage somaram 796,06 USDT. O profit factor agregado foi 0,22 e o buy-and-hold bruto médio subiu 21,64%.
+
+| Ficheiro | SHA-256 |
+|---|---|
+| Protocolo inicial | `3beff0616948cc526261157986f026eacc639e25798fdbe029e08d0d1fb85304` |
+| Extensão do protocolo | `c797402b28c9c93f4f17b3c3840b2e3f168986208401dd5b7168d907ed6bf8cd` |
+| Seleção congelada | `e0efcbe884dccb10bf106cfc45bc606586281cf6ae19c6863f8f298c04f09ab3` |
+| Velas OOS de BTCUSDT | `7d6858c9418783d5c54705eff335dc685e1bad03805fc4447d304f08a3093703` |
+| Velas OOS de ETHUSDT | `9925610009b38eb7b1c9b44f4ea53d4f88f33bc52f345bfad33a6a24e08e7ba1` |
+| Velas OOS de SOLUSDT | `956992521e335b30ee4f280cb29c812fb58fe3bfcbb5c247236680c82f46574a` |

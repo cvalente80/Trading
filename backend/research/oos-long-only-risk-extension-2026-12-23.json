@@ -1,0 +1,98 @@
+{
+  "experimentId": "EXP-009",
+  "frozenAtUtc": "2026-12-23T23:44:19Z",
+  "engineCommit": "86608dd47bbafbad1747660fc417c137b1a09560",
+  "engine": "ReplayBacktester",
+  "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "SOLUSDT"
+  ],
+  "marketData": "Binance Spot public klines",
+  "strategy": "DAY",
+  "interval": "15m",
+  "windows": {
+    "train1": {
+      "startInclusiveUtc": "2026-06-01T00:00:00Z",
+      "endExclusiveUtc": "2026-06-29T00:00:00Z",
+      "candlesPerSymbol": 2688
+    },
+    "train2": {
+      "startInclusiveUtc": "2026-06-29T00:00:00Z",
+      "endExclusiveUtc": "2026-07-27T00:00:00Z",
+      "candlesPerSymbol": 2688
+    },
+    "oos": {
+      "startInclusiveUtc": "2026-07-27T00:00:00Z",
+      "endExclusiveUtc": "2026-08-23T00:00:00Z",
+      "candlesPerSymbol": 2592
+    }
+  },
+  "earliestPreviouslyCachedCandleOpenUtc": "2026-08-23T06:30:00Z",
+  "windowRationale": "The held-out block follows both training blocks and ends before the earliest cached 15m candle in the previously documented research. It is retrospective relative to EXP-008.",
+  "initialEquityUsdtPerSymbol": 10000,
+  "riskPercent": 0.25,
+  "feePerFill": 0.001,
+  "slippagePerFill": 0.0005,
+  "separateSpreadModel": false,
+  "sharedConfiguration": {
+    "enableShort": false,
+    "avoidBearishRegime": true,
+    "higherTimeframeTrend": false,
+    "adxFilter": false,
+    "rsiFilter": false,
+    "volumeFilter": false,
+    "trailingStopAtr": 0,
+    "maxHoldingCandles": 0,
+    "cooldownAfterStopCandles": 0,
+    "maxEmaDistancePercent": "unlimited",
+    "maxRelativeVolume": "unlimited",
+    "maxEntryRangeAtr": "unlimited"
+  },
+  "grid": {
+    "entryConfirmationCandles": [
+      0,
+      1
+    ],
+    "stopAtr": [
+      2.0,
+      2.5,
+      3.0
+    ],
+    "targetAtr": [
+      2.0,
+      3.0,
+      4.0
+    ]
+  },
+  "exp008Candidate": {
+    "entryConfirmationCandles": 1,
+    "stopAtr": 2.5,
+    "targetAtr": 2.0
+  },
+  "legacyBaseline": {
+    "entryConfirmationCandles": 0,
+    "stopAtr": 2.0,
+    "targetAtr": 4.0
+  },
+  "drawdownLimitPercent": 4.0,
+  "drawdownLimitScope": "Maximum of the engine drawdown in the individual symbol runs, without early stopping. Applies to every symbol/block in training and every symbol in the holdout.",
+  "minimumTrainingTradesTotal": 24,
+  "minimumTrainingTradesPerSymbolAndWindow": 1,
+  "selectionRule": "Among configurations meeting both training trade minima and the training drawdown limit, select by highest unweighted mean of the six net returns. Ties use lower worst drawdown, more trades, then ascending confirmation/stop/target. If none qualify, close the experiment without choosing or fetching the holdout.",
+  "freezeRule": "Write the selected parameters, training scores and protocol digest before requesting any OOS candles. Use the same held-out dates, drawdown threshold, scoring rule and grid as the first training pass. Apply the selected configuration once to the OOS holdout. Compare EXP-008 and the legacy baseline at the same risk, plus the full original EXP-008 configuration at its original 0.50% risk. No OOS fitting or fallback selection.",
+  "oosReturnCriterion": "The unweighted mean of the three selected-configuration net returns must be strictly positive.",
+  "reporting": "Reset simulated cash per symbol and window, use the standard engine warm-up and mark open positions at the final close. Report net return, drawdown, closed trades, expectancy, profit factor and gross buy-and-hold per symbol. Aggregate mean returns, worst individual drawdown and total closed trades.",
+  "parentProtocolSha256": "3beff0616948cc526261157986f026eacc639e25798fdbe029e08d0d1fb85304",
+  "trainingPass": 2,
+  "priorTrainingPass": {
+    "riskPercent": 0.5,
+    "trialCount": 18,
+    "eligibleConfigurations": 0,
+    "lowestWorstDrawdownPercent": 5.222475198469691,
+    "highestMeanNetReturnPercent": -3.028358313503636,
+    "trainingScoresSha256": "2e7410645d42d04e9b1484ca86cc40e9bae3b184f06343f70da69215381c850b"
+  },
+  "riskRationale": "0.25% is the lower planned risk setting already used for research in the project. Every 0.50% parameter combination exceeded the unchanged 4% drawdown limit on training.",
+  "originalExp008RiskPercent": 0.5
+}
