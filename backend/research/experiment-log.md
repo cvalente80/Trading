@@ -1,5 +1,9 @@
 # Registo de experiências de walk-forward
 
+## EXP-036 — Confirmação de entrada por duas velas
+
+Foi testada a exigência de duas velas de confirmação após o cruzamento EMA 9/21. No OOS, a candidata obteve `−2,44%`, expectancy média `−1,84`, PF médio `0,730`, drawdown máximo `2,36%`, `133` trades, fees `323,96` e turnover estimado `323.959,92`. Falhou retorno, expectancy e PF; foi rejeitada e a configuração operacional permaneceu inalterada. Detalhes em [EXP-036](exp-036-two-candle-confirmation/resultado.md).
+
 ## EXP-035 — Banda RSI neutra ativa
 
 Foi ativado o filtro RSI(14), com banda `35–50` para long e `50–65` para short, uma hipótese não medida nos EXP-024/025 porque nesses estudos o filtro RSI permaneceu desativado. No OOS, a candidata obteve `−1,33%`, expectancy média `−3,90`, PF médio `0,484`, drawdown máximo `1,32%`, `34` trades, fees `90,19` e turnover estimado `90.192,62`. Falhou retorno, expectancy e PF; foi rejeitada e a configuração operacional permaneceu inalterada. Detalhes em [EXP-035](exp-035-rsi-neutral-band/resultado.md).
