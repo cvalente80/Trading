@@ -1,5 +1,9 @@
 # Registo de experiências de walk-forward
 
+## EXP-034 — Geometria 1,5 ATR / 3 ATR
+
+Foram recuperados os candles verificados do EXP-033 em `/private/tmp/crypto-exp016-data.pUMXzB`; todos os 12 checksums coincidiram. O replay da candidata stop `1,5 ATR` / alvo `3 ATR` produziu `−3,64%` no OOS, expectancy média `−2,42`, PF médio `0,682`, drawdown máximo `3,49%`, `151` trades, fees `445,99` e turnover estimado `445.994,31`. Falhou retorno, expectancy e PF; foi rejeitada e a configuração operacional permaneceu inalterada. Detalhes em [EXP-034](exp-034-risk-reward/resultado.md).
+
 Este ficheiro é o diário persistente das experiências. Os resultados são simulados e não autorizam ordens reais.
 
 A investigação da variante DAY long-only de 15 minutos está encerrada. O [arquivo da estratégia](archive/day-long-only-15m/README.md) reúne a decisão de encerramento e os relatórios detalhados.
@@ -59,6 +63,22 @@ A hipótese exigiu que a vela que toca a EMA fechasse no quartil favorável do p
 ## EXP-018 — Profundidade máxima do pullback de 0,5 ATR
 
 A hipótese limitou a profundidade da vela que toca a EMA rápida a 0,5 ATR. Foi rejeitada: no walk-forward o retorno médio foi `−0,18%`, expectancy `−2,05` e profit factor `0,596`; no OOS de agosto o retorno melhorou para `−0,90%`, mas expectancy permaneceu `−2,71` e profit factor `0,524`. O resultado fora da amostra não foi positivo. Detalhes em [EXP-018](exp-018-pullback-shallow/resultado.md).
+
+## EXP-019 — Confirmação próxima da EMA
+
+A candidata exigiu que a vela de confirmação fechasse no máximo 0,5 ATR além da EMA rápida. No walk-forward obteve `−0,16%`, expectancy `−2,01` e PF `0,603`; no OOS de agosto obteve `−0,63%`, expectancy `−1,99` e PF `0,613`. Apesar da melhoria relativa, não houve lucro positivo fora da amostra, por isso não foi promovida. Detalhes em [EXP-019](exp-019-pullback-near-confirmation/resultado.md).
+
+## EXP-020 — Trend following multi-timeframe
+
+A candidata usou EMA 9/21 em 15 minutos com filtro de tendência superior, stop 2 ATR, objetivo 4 ATR, sizing de risco de 0,25% e filtro de custos de 2×. No walk-forward obteve `−0,84%` e no OOS `−1,21%`, embora tenha reduzido drawdown e custos. Como o OOS continuou negativo, não foi promovida. Detalhes em [EXP-020](exp-020-mtf-trend/resultado.md).
+
+## EXP-021 — Redução de turnover com 96 velas entre entradas
+
+A candidata reduziu aproximadamente 60% das entradas e das comissões, mas não criou edge: o retorno OOS foi `−0,88%`, expectancy `−3,98` e PF `0,477`, contra `−1,21%`, `−2,24` e `0,675` sem espaçamento. Foi rejeitada e não implementada operacionalmente. Detalhes em [EXP-021](exp-021-turnover/resultado.md).
+
+## EXP-022 — Filtro mínimo de alvo face aos custos
+
+A redução do múltiplo mínimo de custo para `1,0×` ou `1,5×` não criou edge. No OOS de agosto ambas deram `−3,76%`, expectancy `−2,30` e PF `0,667`; a referência `2,0×` deu `−3,64%`, `−2,24` e `0,675`. Todas falharam o gate de retorno/expectancy/PF/drawdown e foram rejeitadas. Detalhes em [EXP-022](exp-022-cost-threshold/resultado.md).
 
 ## EXP-008 — DAY long-only fora da amostra
 
@@ -143,3 +163,51 @@ A candidata falhou os dois critérios fora da amostra. O BTCUSDT ultrapassou o l
 | Velas OOS de BTCUSDT | `7d6858c9418783d5c54705eff335dc685e1bad03805fc4447d304f08a3093703` |
 | Velas OOS de ETHUSDT | `9925610009b38eb7b1c9b44f4ea53d4f88f33bc52f345bfad33a6a24e08e7ba1` |
 | Velas OOS de SOLUSDT | `956992521e335b30ee4f280cb29c812fb58fe3bfcbb5c247236680c82f46574a` |
+
+## EXP-023 — Cooldown após stop
+
+Foram testados cooldowns de 48 e 96 candles após stop contra a referência 0, mantendo os mesmos pares, candles, janelas, custos, sizing e regras do EXP-022. No walk-forward e no OOS de agosto os três valores produziram exatamente 118 e 162 trades, respetivamente, com os mesmos retornos (`−7,54%` no walk-forward e `−3,64%` no OOS), expectancy, profit factor, drawdown e comissões. As candidatas foram rejeitadas: não criaram edge nem passaram o gate OOS. A implementação operacional permaneceu inalterada. Detalhes em [EXP-023](exp-023-stop-cooldown/resultado.md).
+
+## EXP-024 — Limite superior de RSI para entradas long
+
+Foram testados limites máximos de RSI long de 35 e 40 contra a referência 45, mantendo as mesmas janelas, pares, custos, sizing e gate OOS. As três variantes produziram exatamente 118 trades no walk-forward e 162 no OOS, com retornos de `−7,54%` e `−3,64%`, respetivamente. As candidatas foram rejeitadas e a configuração operacional permaneceu inalterada. Detalhes em [EXP-024](exp-024-rsi-long-cap/resultado.md).
+
+## Estado de testes
+
+Em 25 de dezembro de 2026, `mvn -q -Daether.syncContext.named.factory=rwlock-local test` terminou com `BUILD SUCCESS`. O lock Maven foi contornado pelo provedor `rwlock-local`; não foram registadas falhas de teste.
+
+## EXP-026 — Saída temporal máxima
+
+Foram testadas saídas após 24h e 48h contra a referência sem limite, mantendo as mesmas janelas, pares, custos, sizing e gate OOS. As três variantes produziram exatamente 118 trades no walk-forward e 162 no OOS, com retornos de `−7,54%` e `−3,64%`, respetivamente. Nenhuma posição acionou `TIME_EXIT`; as candidatas foram rejeitadas e a configuração operacional permaneceu inalterada. Detalhes em [EXP-026](exp-026-time-exit/resultado.md).
+
+## EXP-027 — Trailing stop baseado em ATR
+
+Foram testados trailing stops de 1,0 e 1,5 ATR contra a referência desativada. No OOS, produziram `−4,67%` e `−5,25%`, respetivamente, contra `−3,64%` da referência; expectancy e profit factor permaneceram negativos. Apesar da redução de drawdown da variante 1,0 ATR, ambas falharam o gate e foram rejeitadas. Detalhes em [EXP-027](exp-027-trailing-stop/resultado.md).
+
+## EXP-028 — Distância máxima da entrada à EMA em ATR
+
+Foram testados limites de 1,0 e 1,5 ATR à EMA rápida contra a referência sem limite. No OOS, produziram `−2,85%` e `−3,42%`, respetivamente, contra `−3,64%` da referência; ambas mantiveram expectancy negativa e profit factor abaixo de 1, pelo que foram rejeitadas. O filtro de investigação foi implementado como `abs(close − EMA) / ATR`; a configuração operacional permaneceu inalterada. Detalhes em [EXP-028](exp-028-ema-distance/resultado.md).
+
+## EXP-029 — Filtro de volume relativo
+
+Foram testados filtros de volume acima da média com máximos relativos de 2,0× e 3,0× contra a referência sem filtro. No OOS, produziram `−0,95%` e `−1,00%`, com expectancy negativa e profit factors de `0,683` e `0,765`; as candidatas foram rejeitadas. A configuração operacional permaneceu inalterada. Detalhes em [EXP-029](exp-029-relative-volume/resultado.md).
+
+## EXP-030 — Filtro de força de tendência por ADX
+
+Foram testados ADX mínimo de 20 e 25 contra a referência sem filtro, mantendo as mesmas janelas, pares, custos, sizing e gate OOS. As três variantes produziram exatamente 118 trades no walk-forward e 162 no OOS, com retornos de `−7,54%` e `−3,64%`, respetivamente. As candidatas foram rejeitadas e a configuração operacional permaneceu inalterada. Detalhes em [EXP-030](exp-030-adx-filter/resultado.md).
+
+## EXP-031 — Filtro combinado de volume e distância à EMA
+
+Foram comparados a referência, o volume 2,0×, a distância EMA 1,0 ATR e a combinação de ambos. No OOS, a combinação produziu `−0,59%`, expectancy `−2,02`, PF `0,696` e drawdown `2,55%`; apesar do drawdown dentro do limite, falhou os critérios de retorno, expectancy e PF. Foi rejeitada. Detalhes em [EXP-031](exp-031-confluence-filter/resultado.md).
+
+## EXP-032 — Confirmação pela inclinação da EMA rápida
+
+Foi testada a exigência de EMA 9 inclinada favoravelmente nos quatro candles anteriores. A candidata produziu exatamente os mesmos 97 trades no walk-forward e 127 no OOS que a referência, com OOS de `−2,51%`, expectancy `−1,98`, PF `0,717` e drawdown `6,62%`. Foi rejeitada e a configuração operacional permaneceu inalterada. Detalhes em [EXP-032](exp-032-ema-slope/resultado.md).
+
+## EXP-033 — Filtro de regime de volatilidade
+
+Foram testados limiares `ATR(14) / média ATR(14,50)` de 0,75 e 1,00. A variante 1,00 teve holdout agregado positivo, mas falhou no OOS reservado com `−2,10%`, expectancy `−4,78` e PF `0,389`; ambas foram rejeitadas. Detalhes em [EXP-033](exp-033-volatility-regime/resultado.md).
+
+## EXP-025 — Limite inferior de RSI para entradas short
+
+Foram testados limites mínimos de RSI short de 40 e 45 contra a referência 32, mantendo as mesmas janelas, pares, custos, sizing e gate OOS. As três variantes produziram exatamente 118 trades no walk-forward e 162 no OOS, com retornos de `−7,54%` e `−3,64%`, respetivamente. As candidatas foram rejeitadas e a configuração operacional permaneceu inalterada. Detalhes em [EXP-025](exp-025-rsi-short-floor/resultado.md).
