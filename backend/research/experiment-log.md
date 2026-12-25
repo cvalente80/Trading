@@ -1,5 +1,9 @@
 # Registo de experiências de walk-forward
 
+## EXP-035 — Banda RSI neutra ativa
+
+Foi ativado o filtro RSI(14), com banda `35–50` para long e `50–65` para short, uma hipótese não medida nos EXP-024/025 porque nesses estudos o filtro RSI permaneceu desativado. No OOS, a candidata obteve `−1,33%`, expectancy média `−3,90`, PF médio `0,484`, drawdown máximo `1,32%`, `34` trades, fees `90,19` e turnover estimado `90.192,62`. Falhou retorno, expectancy e PF; foi rejeitada e a configuração operacional permaneceu inalterada. Detalhes em [EXP-035](exp-035-rsi-neutral-band/resultado.md).
+
 ## EXP-034 — Geometria 1,5 ATR / 3 ATR
 
 Foram recuperados os candles verificados do EXP-033 em `/private/tmp/crypto-exp016-data.pUMXzB`; todos os 12 checksums coincidiram. O replay da candidata stop `1,5 ATR` / alvo `3 ATR` produziu `−3,64%` no OOS, expectancy média `−2,42`, PF médio `0,682`, drawdown máximo `3,49%`, `151` trades, fees `445,99` e turnover estimado `445.994,31`. Falhou retorno, expectancy e PF; foi rejeitada e a configuração operacional permaneceu inalterada. Detalhes em [EXP-034](exp-034-risk-reward/resultado.md).
