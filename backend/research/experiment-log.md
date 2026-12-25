@@ -1,5 +1,9 @@
 # Registo de experiências de walk-forward
 
+## EXP-037 — Confirmação de entrada por três velas
+
+Foi testada a exigência de três velas de confirmação após o cruzamento EMA 9/21. No OOS, a candidata obteve `−0,74%`, expectancy média `−0,56`, PF médio `0,918`, drawdown máximo `2,51%`, `122` trades, fees `287,91` e turnover estimado `287.913,32`. Falhou retorno, expectancy e PF; foi rejeitada e a configuração operacional permaneceu inalterada. Detalhes em [EXP-037](exp-037-three-candle-confirmation/resultado.md).
+
 ## EXP-036 — Confirmação de entrada por duas velas
 
 Foi testada a exigência de duas velas de confirmação após o cruzamento EMA 9/21. No OOS, a candidata obteve `−2,44%`, expectancy média `−1,84`, PF médio `0,730`, drawdown máximo `2,36%`, `133` trades, fees `323,96` e turnover estimado `323.959,92`. Falhou retorno, expectancy e PF; foi rejeitada e a configuração operacional permaneceu inalterada. Detalhes em [EXP-036](exp-036-two-candle-confirmation/resultado.md).
