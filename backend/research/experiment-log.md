@@ -1,5 +1,9 @@
 # Registo de experiências de walk-forward
 
+## EXP-040 — Filtro de alvo mínimo a 4× o custo
+
+Foi testado `minTargetCostMultiple = 4,0` contra a referência `2,0`, mantendo os mesmos dados, janelas, custos e sizing. No OOS, a candidata obteve `−1,82%`, expectancy média `−1,35`, PF médio `0,874`, drawdown máximo `3,18%`, `118` trades, fees `246,53` e turnover estimado `246.534,77`. Falhou retorno, expectancy e PF; foi rejeitada e a configuração operacional permaneceu inalterada. Detalhes em [EXP-040](exp-040-target-cost-4x/resultado.md).
+
 ## EXP-039 — Espaçamento mínimo de 48 velas entre entradas
 
 Foi testado `minEntrySpacingCandles = 48` contra a referência `0`, mantendo os mesmos dados, janelas, custos e sizing. No OOS, a candidata obteve `−3,14%`, expectancy média `−3,39`, PF médio `0,555`, drawdown máximo `2,35%`, `91` trades, fees `228,62` e turnover estimado `228.615,66`. Falhou retorno, expectancy e PF; foi rejeitada e a configuração operacional permaneceu inalterada. Detalhes em [EXP-039](exp-039-entry-spacing-48/resultado.md).
