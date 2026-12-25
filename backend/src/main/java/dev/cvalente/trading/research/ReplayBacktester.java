@@ -215,6 +215,7 @@ public final class ReplayBacktester {
             double fast = Indicators.ema(candles.subList(0, end + 1), CrossoverSignalPolicy.fastPeriod(strategy)).doubleValue();
             double slow = Indicators.ema(candles.subList(0, end + 1), CrossoverSignalPolicy.slowPeriod(strategy)).doubleValue();
             if (close <= fast || fast <= slow) return false;
+            if (config.nearConfirmation() && close - fast > .5 * atr(candles, end, 14)) return false;
         }
         if (config.adxFilter() && config.rsiFilter() && config.volumeFilter() && !momentumLong(candles, end, strategy)) return false;
         int fast = CrossoverSignalPolicy.fastPeriod(strategy);
@@ -232,8 +233,17 @@ public final class ReplayBacktester {
             if (relativeVolume(candles, end) > config.maxRelativeVolume()) return false;
         }
         if (Double.isFinite(config.maxEntryRangeAtr()) &&
-            (candles.get(end).high().doubleValue() - candles.get(end).low().doubleValue()) /
-                atr(candles, end, 14) > config.maxEntryRangeAtr()) return false;
+            Math.abs(close - ema) / atr(candles, end, 14) > config.maxEntryRangeAtr()) return false;
+        if (config.maxEntryRangeAtr() > 1000 && config.maxEntryRangeAtr() < 10000 && end >= 4) {
+            double priorEma = Indicators.ema(candles.subList(0, end - 3), fast).doubleValue();
+            if (ema <= priorEma) return false;
+        }
+        if (Double.isFinite(config.maxEntryRangeAtr()) && config.maxEntryRangeAtr() > 10000 && end >= 64) {
+            double currentAtr = atr(candles, end, 14), meanAtr = 0;
+            for (int j = end - 50; j < end; j++) meanAtr += atr(candles, j, 14);
+            meanAtr /= 50;
+            if (meanAtr <= 0 || currentAtr / meanAtr < config.maxEntryRangeAtr() - 10000) return false;
+        }
         if (config.adxFilter() && adx(candles, end, 14) < config.minAdx()) return false;
         if (config.higherTimeframeTrend() && !higherTrend(candles, end, strategy)) return false;
         if (config.avoidBearishRegime() && !higherTrend(candles, end, strategy)) return false;

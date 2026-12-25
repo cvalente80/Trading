@@ -9,7 +9,7 @@ public record BacktestConfig(double riskPercent, double fee, double slippage,
                              double shortMinRsi, double shortMaxRsi, double maxRelativeVolume, double maxEntryRangeAtr,
                              boolean pullbackEntry, int minEntrySpacingCandles, double minTargetCostMultiple,
                              double extraExitTargetAtr, boolean breakEvenAfterOneAtr, boolean pullbackRejection,
-                             boolean shallowPullback) {
+                             boolean shallowPullback, boolean nearConfirmation) {
     public BacktestConfig(double riskPercent, double fee, double slippage, boolean higherTimeframeTrend, boolean adxFilter,
                           boolean rsiFilter, boolean volumeFilter, boolean avoidBearishRegime, boolean enableShort,
                           double trailingStopAtr, int maxHoldingCandles, double maxEmaDistancePercent, double minAdx,
@@ -106,6 +106,21 @@ public record BacktestConfig(double riskPercent, double fee, double slippage,
             entryConfirmationCandles, stopAtr, targetAtr, cooldownAfterStopCandles, shortMinRsi, shortMaxRsi,
             maxRelativeVolume, maxEntryRangeAtr, pullbackEntry, minEntrySpacingCandles, minTargetCostMultiple,
             extraExitTargetAtr, breakEvenAfterOneAtr, pullbackRejection, false);
+    }
+
+    public BacktestConfig(double riskPercent, double fee, double slippage, boolean higherTimeframeTrend, boolean adxFilter,
+                          boolean rsiFilter, boolean volumeFilter, boolean avoidBearishRegime, boolean enableShort,
+                          double trailingStopAtr, int maxHoldingCandles, double maxEmaDistancePercent, double minAdx,
+                          double minRsi, double maxRsi, int entryConfirmationCandles, double stopAtr, double targetAtr,
+                          int cooldownAfterStopCandles, double shortMinRsi, double shortMaxRsi,
+                          double maxRelativeVolume, double maxEntryRangeAtr, boolean pullbackEntry, int minEntrySpacingCandles,
+                          double minTargetCostMultiple, double extraExitTargetAtr, boolean breakEvenAfterOneAtr,
+                          boolean pullbackRejection, boolean shallowPullback) {
+        this(riskPercent, fee, slippage, higherTimeframeTrend, adxFilter, rsiFilter, volumeFilter, avoidBearishRegime,
+            enableShort, trailingStopAtr, maxHoldingCandles, maxEmaDistancePercent, minAdx, minRsi, maxRsi,
+            entryConfirmationCandles, stopAtr, targetAtr, cooldownAfterStopCandles, shortMinRsi, shortMaxRsi,
+            maxRelativeVolume, maxEntryRangeAtr, pullbackEntry, minEntrySpacingCandles, minTargetCostMultiple,
+            extraExitTargetAtr, breakEvenAfterOneAtr, pullbackRejection, shallowPullback, false);
     }
 
     public double exitTargetAtr() {
