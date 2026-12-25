@@ -1,5 +1,9 @@
 # Registo de experiências de walk-forward
 
+## EXP-038 — Filtro de alvo mínimo a 3× o custo
+
+Foi testado `minTargetCostMultiple = 3,0` contra a referência `2,0`, mantendo os mesmos dados, janelas, custos e sizing. No OOS, a candidata obteve `−2,14%`, expectancy média `−1,39`, PF médio `0,798`, drawdown máximo `3,18%`, `142` trades, fees `325,97` e turnover estimado `325.970,55`. Falhou retorno, expectancy e PF; foi rejeitada e a configuração operacional permaneceu inalterada. Detalhes em [EXP-038](exp-038-target-cost-3x/resultado.md).
+
 ## EXP-037 — Confirmação de entrada por três velas
 
 Foi testada a exigência de três velas de confirmação após o cruzamento EMA 9/21. No OOS, a candidata obteve `−0,74%`, expectancy média `−0,56`, PF médio `0,918`, drawdown máximo `2,51%`, `122` trades, fees `287,91` e turnover estimado `287.913,32`. Falhou retorno, expectancy e PF; foi rejeitada e a configuração operacional permaneceu inalterada. Detalhes em [EXP-037](exp-037-three-candle-confirmation/resultado.md).
