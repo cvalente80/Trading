@@ -1,0 +1,41 @@
+{
+  "experimentId": "EXP-010",
+  "frozenOnUtc": "2026-12-24",
+  "status": "fixed before loading candles or viewing performance",
+  "engineBaseCommit": "18d8a418eb842565742b859b86d13edac632bd50",
+  "pullbackEngineSourceSha256": {
+    "ReplayBacktester.java": "685630e9602ed78cfdade83debcb1c2ceda543bb00f2d33699741ada57a398bd",
+    "ShortReplayBacktester.java": "1dd86855fd57b80a8ca884ac08de23ff62f2082138a66a9e22556eec1a8d23ec",
+    "BacktestConfig.java": "c68b22a61788cfaef2e20b2ffc1a108fbe60648f83107b5b523b3ec87eb90413",
+    "BacktestComparison.java": "567663c7a60ee656840cacba28b2a55449b9943d9c8a7538f8ef6e868b58d83b",
+    "WalkForwardStudy.java": "6d4c35daa97d58993ff19a668710c66fc8b280530b592ceccc7ad23ba1c5d40a"
+  },
+  "marketData": "Binance Spot closed 15m candles in UTC",
+  "strategy": "DAY",
+  "symbols": ["BTCUSDT", "ETHUSDT", "SOLUSDT"],
+  "config": {
+    "pullbackEntry": true, "enableShort": true, "avoidBearishRegime": true,
+    "conservative": false, "entryConfirmationCandles": 1, "stopAtr": 2.5, "targetAtr": 2,
+    "riskPercent": 0.25, "fee": 0.001, "slippage": 0.0005
+  },
+  "capital": "10000 USDT per symbol and period, split equally between independent long and simulated short sleeves",
+  "walkForward": {
+    "startInclusiveUtc": "2026-01-27T06:00:00Z", "endExclusiveUtc": "2026-05-01T00:00:00Z",
+    "windows": 3, "candlesPerWindow": 3000, "trainFraction": 0.5, "validationFraction": 0.2,
+    "outOfSampleCandlesPerWindow": 900
+  },
+  "finalHoldout": {
+    "startInclusiveUtc": "2026-05-01T00:00:00Z", "endExclusiveUtc": "2026-06-01T00:00:00Z",
+    "candles": 2976,
+    "apiPartition": {"windows": 1, "candlesPerWindow": 4960, "trainFraction": 0.2, "validationFraction": 0.2},
+    "scoring": "Only the last 2976 candles count. Preceding partitions provide the API split and are excluded from final scoring."
+  },
+  "method": "Fixed parameters for all periods. The engine starts each partition flat and warms up indicators using only that partition. No selection, retuning or carry-over of positions.",
+  "reference": "Replay the EMA crossover with the same periods, confirmation, stops, sizing, fees and sleeves, changing only pullbackEntry to false. Buy-and-hold is the gross spot return.",
+  "decision": {
+    "netReturn": "Positive equal-capital mean net return across all nine walk-forward OOS cells and separately across the three holdout assets",
+    "profitFactor": "Greater than 1 in both samples, pooling actual net gains and absolute losses on closed trades",
+    "consistency": "Positive mean net return for each asset across the three walk-forward OOS windows, for the basket in at least two of those three windows, and for each asset in the final holdout",
+    "riskDiagnostics": "Report drawdown, expectancy, fees, sample size and Sharpe. The earlier 4% drawdown reference is reported separately."
+  }
+}

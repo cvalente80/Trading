@@ -21,14 +21,21 @@ public class CandleHistoryService {
     public record History(List<Candle> candles,int fetched,long stored,boolean complete) {}
 
     public History load(String symbol,String interval,int limit) {
+        return load(symbol, interval, limit, null);
+    }
+
+    /** A UTC candle boundary lets research runs reuse precisely the same historical slice. */
+    public History load(String symbol, String interval, int limit, Instant endExclusive) {
         BinancePublicMarketClient.validate(symbol,interval,limit);
         long step=BinancePublicMarketClient.intervalMillis(interval);
-        long end=System.currentTimeMillis();
-        // Last fully closed candle must have closeTime strictly before now.
-        long lastOpen=(end/step)*step-step;
+        Instant latestBoundary = Instant.ofEpochMilli(System.currentTimeMillis() / step * step);
+        Instant exclusiveEnd = endExclusive == null ? latestBoundary : endExclusive;
+        if (exclusiveEnd.isAfter(latestBoundary) || exclusiveEnd.isBefore(Instant.EPOCH.plusMillis(step * limit))
+            || exclusiveEnd.getNano() != 0 || exclusiveEnd.toEpochMilli() % step != 0)
+            throw new IllegalArgumentException("endExclusive must be a closed UTC candle boundary with room for the requested history");
+        long lastOpen=exclusiveEnd.toEpochMilli()-step;
         long firstOpen=lastOpen-(long)(limit-1)*step;
         Instant start=Instant.ofEpochMilli(firstOpen);
-        Instant exclusiveEnd=Instant.ofEpochMilli(lastOpen+step);
         List<CandleEntity> existing=repo.findBySymbolAndIntervalAndOpenTimeGreaterThanEqualAndOpenTimeLessThanOrderByOpenTimeAsc(symbol,interval,start,exclusiveEnd);
         Set<Long> present=new HashSet<>();
         for(CandleEntity c:existing) present.add(c.openTime.toEpochMilli());

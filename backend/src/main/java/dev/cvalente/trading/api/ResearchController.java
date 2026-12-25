@@ -7,6 +7,7 @@ import dev.cvalente.trading.research.ReplayBacktester;
 import dev.cvalente.trading.research.BacktestConfig;
 import dev.cvalente.trading.research.BacktestComparison;
 import org.springframework.web.bind.annotation.*;
+import java.time.Instant;
 import java.util.List;
 import java.util.ArrayList;
 
@@ -24,7 +25,27 @@ public class ResearchController {
     public record StudyCell(String symbol, String interval, String period, String configuration,
                             int candles, double netReturnPercent, double buyHoldPercent,
                             double maxDrawdownPercent, double profitFactor, double expectancy,
-                            int completedTrades, double winRatePercent) {}
+                            int completedTrades, double winRatePercent, double winningTradePnl,
+                            double losingTradePnlAbs, double totalFees, double sharpe) {}
+
+    private static StudyCell studyCell(String symbol, String interval, String period, String label,
+                                       BacktestConfig config, ReplayBacktester.Report r) {
+        double wins = 0, losses = 0;
+        for (var trade : r.trades()) {
+            double pnl = trade.netPnl();
+            if (pnl > 0) wins += pnl;
+            else losses -= pnl;
+        }
+        if (config.pullbackEntry()) label = "PULLBACK_" + label;
+        if (config.volumeFilter() && !config.adxFilter()) label += "_VOLUME";
+        if (config.minEntrySpacingCandles() > 0) label += "_SPACING_" + config.minEntrySpacingCandles();
+        if (config.minTargetCostMultiple() > 0) label += "_TARGET_COST_" + config.minTargetCostMultiple();
+        if (config.extraExitTargetAtr() > 0) label += "_EXIT_TARGET_ATR_" + config.exitTargetAtr();
+        if (config.breakEvenAfterOneAtr()) label += "_BREAKEVEN_1_ATR";
+        return new StudyCell(symbol, interval, period, label,
+            r.candles(), r.netReturnPercent(), r.buyHoldPercent(), r.maxDrawdownPercent(), r.profitFactor(),
+            r.expectancy(), r.completedTrades(), r.winRatePercent(), wins, losses, r.totalFees(), sharpe(r.equityCurve()));
+    }
     public record WalkForwardResult(String strategy, int requestedCandles, double trainFraction,
                                     double validationFraction, List<StudyCell> cells) {}
     public record MultiStudyCell(int window, StudyCell cell, int losingTrades, int stopLosses,
@@ -59,13 +80,19 @@ public class ResearchController {
         @RequestParam(defaultValue="Infinity") double maxEmaDistancePercent,
         @RequestParam(defaultValue="20") double minAdx,
         @RequestParam(defaultValue="45") double minRsi,
-        @RequestParam(defaultValue="68") double maxRsi) {
+        @RequestParam(defaultValue="68") double maxRsi,
+        @RequestParam(defaultValue="false") boolean pullbackEntry,
+        @RequestParam(defaultValue="false") boolean breakEvenAfterOneAtr,
+        @RequestParam(defaultValue="0") double extraExitTargetAtr,
+        @RequestParam(defaultValue="0") double minTargetCostMultiple,
+        @RequestParam(defaultValue="0") int minEntrySpacingCandles) {
         String interval = strategy == StrategyType.DAY ? "15m" : "4h";
         var candleHistory = historyCandles.load(symbol, interval, candles);
         if (!candleHistory.complete()) throw new IllegalArgumentException("Cannot backtest incomplete candle history");
         var config = new BacktestConfig(riskPercent, fee, slippage, higherTimeframeTrend,
             adxFilter, rsiFilter, volumeFilter, avoidBearishRegime, enableShort, trailingStopAtr, maxHoldingCandles,
-            maxEmaDistancePercent, minAdx, minRsi, maxRsi);
+            maxEmaDistancePercent, minAdx, minRsi, maxRsi, 0, 2, 4, 0, 32, 55,
+            Double.POSITIVE_INFINITY, Double.POSITIVE_INFINITY, pullbackEntry, minEntrySpacingCandles, minTargetCostMultiple, extraExitTargetAtr, breakEvenAfterOneAtr);
         var report = enableShort ? dev.cvalente.trading.research.ShortReplayBacktester.run(candleHistory.candles(), strategy, 10000, config)
             : ReplayBacktester.run(candleHistory.candles(), strategy, 10000, config);
         Long id = history.save(symbol, interval, fee, slippage, report, config);
@@ -100,24 +127,31 @@ public class ResearchController {
         @RequestParam(defaultValue="false") boolean enableShort,
         @RequestParam(defaultValue="1") int entryConfirmationCandles,
         @RequestParam(defaultValue="2.5") double stopAtr,
-        @RequestParam(defaultValue="2") double targetAtr) {
+        @RequestParam(defaultValue="2") double targetAtr,
+        @RequestParam(defaultValue="false") boolean pullbackEntry,
+        @RequestParam(defaultValue="false") boolean breakEvenAfterOneAtr,
+        @RequestParam(defaultValue="0") double extraExitTargetAtr,
+        @RequestParam(defaultValue="0") double minTargetCostMultiple,
+        @RequestParam(defaultValue="0") int minEntrySpacingCandles,
+        @RequestParam(defaultValue="false") boolean volumeFilter,
+        @RequestParam(required=false) Instant endExclusive) {
         if (symbols == null || symbols.isBlank() || symbols.split(",").length > 8)
             throw new IllegalArgumentException("Use between 1 and 8 symbols");
         String interval = strategy == StrategyType.DAY ? "15m" : "4h";
         BacktestConfig config = new BacktestConfig(riskPercent, fee, slippage,
-            conservative, conservative, conservative, conservative,
+            conservative, conservative, conservative, conservative || volumeFilter,
             conservative || avoidBearishRegime, enableShort,
             conservative ? 2 : 0, conservative ? 96 : 0,
             conservative ? 3 : Double.POSITIVE_INFINITY, conservative ? 30 : 20, conservative ? 50 : 45, conservative ? 62 : 68,
             conservative ? 0 : 0, conservative ? 2.5 : 2, conservative ? 2.5 : 4,
             conservative ? 20 : 0, conservative ? 38 : 32, conservative ? 50 : 55,
             conservative ? 3 : Double.POSITIVE_INFINITY, conservative ? 2 : Double.POSITIVE_INFINITY);
-        config = withAtrExitConfig(config, entryConfirmationCandles, stopAtr, targetAtr);
+        config = withAtrExitConfig(config, entryConfirmationCandles, stopAtr, targetAtr, pullbackEntry, minEntrySpacingCandles, minTargetCostMultiple, extraExitTargetAtr, breakEvenAfterOneAtr);
         List<StudyCell> cells = new ArrayList<>();
         for (String raw : symbols.split(",")) {
             String symbol = raw.trim().toUpperCase();
             if (symbol.isBlank()) continue;
-            var history = historyCandles.load(symbol, interval, candles);
+            var history = historyCandles.load(symbol, interval, candles, endExclusive);
             if (!history.complete()) throw new IllegalArgumentException("Incomplete candle history for " + symbol);
             var window = dev.cvalente.trading.research.WalkForwardStudy.split(history.candles(), trainFraction, validationFraction);
             var reports = dev.cvalente.trading.research.WalkForwardStudy.evaluate(window, strategy, 10000, config);
@@ -126,9 +160,7 @@ public class ResearchController {
                 var r = reports.get(i);
                 String label = conservative && enableShort ? "ROBUST_LONG_SHORT_50_50"
                     : (conservative ? "CONSERVATIVE" : (enableShort ? "RELAXED_LONG_SHORT_50_50" : "BASELINE"));
-                cells.add(new StudyCell(symbol, interval, periods[i], label,
-                    r.candles(), r.netReturnPercent(), r.buyHoldPercent(), r.maxDrawdownPercent(),
-                    r.profitFactor(), r.expectancy(), r.completedTrades(), r.winRatePercent()));
+                cells.add(studyCell(symbol, interval, periods[i], label, config, r));
             }
         }
         return new WalkForwardResult(strategy.name(), candles, trainFraction, validationFraction, List.copyOf(cells));
@@ -150,27 +182,34 @@ public class ResearchController {
         @RequestParam(defaultValue="false") boolean enableShort,
         @RequestParam(defaultValue="1") int entryConfirmationCandles,
         @RequestParam(defaultValue="2.5") double stopAtr,
-        @RequestParam(defaultValue="2") double targetAtr) {
+        @RequestParam(defaultValue="2") double targetAtr,
+        @RequestParam(defaultValue="false") boolean pullbackEntry,
+        @RequestParam(defaultValue="false") boolean breakEvenAfterOneAtr,
+        @RequestParam(defaultValue="0") double extraExitTargetAtr,
+        @RequestParam(defaultValue="0") double minTargetCostMultiple,
+        @RequestParam(defaultValue="0") int minEntrySpacingCandles,
+        @RequestParam(defaultValue="false") boolean volumeFilter,
+        @RequestParam(required=false) Instant endExclusive) {
         if (symbols == null || symbols.isBlank() || symbols.split(",").length > 8)
             throw new IllegalArgumentException("Use between 1 and 8 symbols");
         if (windows < 2 || windows > 5 || candlesPerWindow < 210 || candlesPerWindow * windows > 10000)
             throw new IllegalArgumentException("Use 2-5 windows and a total of at most 10000 candles");
         String interval = strategy == StrategyType.DAY ? "15m" : "4h";
         BacktestConfig config = new BacktestConfig(riskPercent, fee, slippage,
-            conservative, conservative, conservative, conservative,
+            conservative, conservative, conservative, conservative || volumeFilter,
             conservative || avoidBearishRegime, enableShort,
             conservative ? 2 : 0, conservative ? 96 : 0,
             conservative ? 3 : Double.POSITIVE_INFINITY, conservative ? 30 : 20, conservative ? 50 : 45, conservative ? 62 : 68,
             conservative ? 0 : 0, conservative ? 2.5 : 2, conservative ? 2.5 : 4,
             conservative ? 20 : 0, conservative ? 38 : 32, conservative ? 50 : 55,
             conservative ? 3 : Double.POSITIVE_INFINITY, conservative ? 2 : Double.POSITIVE_INFINITY);
-        config = withAtrExitConfig(config, entryConfirmationCandles, stopAtr, targetAtr);
+        config = withAtrExitConfig(config, entryConfirmationCandles, stopAtr, targetAtr, pullbackEntry, minEntrySpacingCandles, minTargetCostMultiple, extraExitTargetAtr, breakEvenAfterOneAtr);
         List<MultiStudyCell> cells = new ArrayList<>();
         String[] periods = {"TRAIN", "VALIDATION", "OUT_OF_SAMPLE"};
         for (String raw : symbols.split(",")) {
             String symbol = raw.trim().toUpperCase();
             if (symbol.isBlank()) continue;
-            var history = historyCandles.load(symbol, interval, candlesPerWindow * windows);
+            var history = historyCandles.load(symbol, interval, candlesPerWindow * windows, endExclusive);
             if (!history.complete()) throw new IllegalArgumentException("Incomplete candle history for " + symbol);
             for (int window = 0; window < windows; window++) {
                 int from = window * candlesPerWindow;
@@ -181,9 +220,7 @@ public class ResearchController {
                     var r = reports.get(i);
                     String label = conservative && enableShort ? "ROBUST_LONG_SHORT_50_50"
                         : (conservative ? "CONSERVATIVE" : (enableShort ? "RELAXED_LONG_SHORT_50_50" : "BASELINE"));
-                    var studyCell = new StudyCell(symbol, interval, periods[i], label,
-                        r.candles(), r.netReturnPercent(), r.buyHoldPercent(), r.maxDrawdownPercent(),
-                        r.profitFactor(), r.expectancy(), r.completedTrades(), r.winRatePercent());
+                    var studyCell = studyCell(symbol, interval, periods[i], label, config, r);
                     if ("OUT_OF_SAMPLE".equals(periods[i])) {
                         var trades = r.trades();
                         int losingTrades = (int) trades.stream().filter(t -> t.netPnl() < 0).count();
@@ -202,7 +239,7 @@ public class ResearchController {
                         cells.add(new MultiStudyCell(window + 1, studyCell, losingTrades, stopLosses,
                             targetWins, signalExits, totalLosses, r.totalFees(), longLosingTrades,
                             shortLosingTrades, longStopLosses, shortStopLosses, diagnostics,
-                            sharpe(r.equityCurve()), sortino(r.equityCurve()), calmar(r.netReturnPercent(), r.maxDrawdownPercent()),
+                            studyCell.sharpe(), sortino(r.equityCurve()), calmar(r.netReturnPercent(), r.maxDrawdownPercent()),
                             averageExposurePercent(r.exposureCurve(), r.initialEquity()), maximumExposurePercent(r.exposureCurve(), r.initialEquity()),
                             dev.cvalente.trading.research.PerformanceMetrics.trades(trades).maxConsecutiveLosses()));
                     } else {
@@ -217,13 +254,14 @@ public class ResearchController {
     }
 
     private static BacktestConfig withAtrExitConfig(BacktestConfig base, int entryConfirmationCandles,
-                                                     double stopAtr, double targetAtr) {
+                                                     double stopAtr, double targetAtr, boolean pullbackEntry, int minEntrySpacingCandles,
+                                                     double minTargetCostMultiple, double extraExitTargetAtr, boolean breakEvenAfterOneAtr) {
         return new BacktestConfig(base.riskPercent(), base.fee(), base.slippage(),
             base.higherTimeframeTrend(), base.adxFilter(), base.rsiFilter(), base.volumeFilter(),
             base.avoidBearishRegime(), base.enableShort(), base.trailingStopAtr(), base.maxHoldingCandles(),
             base.maxEmaDistancePercent(), base.minAdx(), base.minRsi(), base.maxRsi(),
             entryConfirmationCandles, stopAtr, targetAtr, base.cooldownAfterStopCandles(),
-            base.shortMinRsi(), base.shortMaxRsi(), base.maxRelativeVolume(), base.maxEntryRangeAtr());
+            base.shortMinRsi(), base.shortMaxRsi(), base.maxRelativeVolume(), base.maxEntryRangeAtr(), pullbackEntry, minEntrySpacingCandles, minTargetCostMultiple, extraExitTargetAtr, breakEvenAfterOneAtr);
     }
 
     private static double[] candleReturns(List<Double> equity) {
@@ -268,8 +306,8 @@ public class ResearchController {
     @GetMapping("/candles")
     public CandleHistoryService.History candles(@RequestParam(defaultValue="BTCUSDT") String symbol,
         @RequestParam(defaultValue="15m") String interval,
-        @RequestParam(defaultValue="500") int limit) {
-        return historyCandles.load(symbol,interval,limit);
+        @RequestParam(defaultValue="500") int limit, @RequestParam(required=false) Instant endExclusive) {
+        return historyCandles.load(symbol, interval, limit, endExclusive);
     }
     @GetMapping("/backtests")
     public List<BacktestHistoryService.RunSummary> recent() { return history.recent(); }

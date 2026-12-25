@@ -48,6 +48,18 @@ Após a correção da exposição para notional efetivo por candle, o OOS congel
 
 Novos resultados devem ser acrescentados como nova linha, sem reescrever resultados anteriores.
 
+## EXP-016 — Break-even após +1 ATR
+
+O estudo do stop movido para o preço de entrada após um avanço favorável de 1 ATR foi rejeitado. No walk-forward de maio–julho de 2024, o retorno líquido médio passou de `−0,18%` para `−0,27%`, a expectancy de `−1,97` para `−2,91` USDT por operação e o profit factor de `0,622` para `0,421`. No OOS de agosto, o retorno melhorou marginalmente de `−1,05%` para `−0,98%`, mas o profit factor caiu de `0,479` para `0,407` e a expectancy permaneceu negativa. A implementação e os detalhes estão em [EXP-016](exp-016-pullback-breakeven/resultado.md).
+
+## EXP-017 — Rejeição direcional na vela de pullback
+
+A hipótese exigiu que a vela que toca a EMA fechasse no quartil favorável do próprio range antes da confirmação. Foi rejeitada: no walk-forward maio–julho de 2024 o retorno médio foi `−0,21%`, expectancy `−2,61` e profit factor `0,538`; no OOS de agosto o retorno foi `−1,00%`, expectancy `−3,08` e profit factor `0,481`. A redução de frequência não produziu edge positivo. A implementação ficou restrita ao suporte de investigação e não foi promovida à aplicação operacional. Detalhes em [EXP-017](exp-017-pullback-rejection/resultado.md).
+
+## EXP-018 — Profundidade máxima do pullback de 0,5 ATR
+
+A hipótese limitou a profundidade da vela que toca a EMA rápida a 0,5 ATR. Foi rejeitada: no walk-forward o retorno médio foi `−0,18%`, expectancy `−2,05` e profit factor `0,596`; no OOS de agosto o retorno melhorou para `−0,90%`, mas expectancy permaneceu `−2,71` e profit factor `0,524`. O resultado fora da amostra não foi positivo. Detalhes em [EXP-018](exp-018-pullback-shallow/resultado.md).
+
 ## EXP-008 — DAY long-only fora da amostra
 
 Janela de `2026-11-26T00:00:00Z` (inclusive) a `2026-12-23T00:00:00Z` (exclusive), posterior ao checkpoint de 25 de novembro. Foram validadas 2.592 velas fechadas de 15 minutos em cada par, sem lacunas nem sobreposições. Os preços e volumes vieram das [velas Spot da Binance](https://github.com/binance/binance-spot-api-docs/blob/master/rest-api.md#klinecandlestick-data).

@@ -81,17 +81,31 @@ class ResearchControllerIntegrationTest {
     }
 
     @Test void multiWindowWalkForwardUsesContiguousNonOverlappingWindows() throws Exception {
-        when(candles.load("BTCUSDT", "15m", 700))
+        var end = Instant.parse("2026-05-01T00:00:00Z");
+        when(candles.load("BTCUSDT", "15m", 700, end))
             .thenReturn(new CandleHistoryService.History(flatCandles(700), 0, 700, true));
 
         mvc.perform(get("/api/v1/research/walk-forward/multi-window")
                 .param("symbols", "BTCUSDT").param("strategy", "DAY")
-                .param("candlesPerWindow", "350").param("windows", "2"))
+                .param("candlesPerWindow", "350").param("windows", "2")
+                .param("pullbackEntry", "true").param("endExclusive", end.toString()))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.windows").value(2))
             .andExpect(jsonPath("$.cells.length()").value(6))
             .andExpect(jsonPath("$.cells[0].window").value(1))
+            .andExpect(jsonPath("$.cells[0].cell.configuration").value("PULLBACK_BASELINE"))
             .andExpect(jsonPath("$.cells[3].window").value(2));
+    }
+
+    @Test void walkForwardExposesStandaloneVolumeFilterWithSpacing() throws Exception {
+        when(candles.load("BTCUSDT", "15m", 500, null))
+            .thenReturn(new CandleHistoryService.History(flatCandles(500), 0, 500, true));
+        mvc.perform(get("/api/v1/research/walk-forward")
+                .param("symbols", "BTCUSDT").param("candles", "500")
+                .param("pullbackEntry", "true").param("minEntrySpacingCandles", "96")
+                .param("volumeFilter", "true"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.cells[2].configuration").value("PULLBACK_BASELINE_VOLUME_SPACING_96"));
     }
 
     @Test void tradesCsvEndpointReturnsHeaderAndTradeRows() throws Exception {

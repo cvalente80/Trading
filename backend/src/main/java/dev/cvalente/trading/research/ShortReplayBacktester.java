@@ -19,6 +19,7 @@ public final class ShortReplayBacktester {
         double cash = initial, qty = 0, entry = 0, stop = 0, target = 0, entryCost = 0, entryFee = 0, fees = 0;
         int entryIndex = -1;
         int cooldownUntil = -1;
+        double breakEvenTrigger = Double.NaN;
         double entryAdx = Double.NaN, entryRsi = Double.NaN, entryRelativeVolume = Double.NaN, entryEmaDistance = Double.NaN;
         String entryRegime = "UNKNOWN";
         List<ReplayBacktester.Trade> trades = new ArrayList<>();
@@ -30,7 +31,13 @@ public final class ShortReplayBacktester {
             double open = current.open().doubleValue(), high = current.high().doubleValue(), low = current.low().doubleValue();
             if (qty > 0) {
                 double exit = Double.NaN; String reason = null;
-                if (high >= stop) { exit = stop * (1 + config.slippage()); reason = "STOP"; }
+                if (config.breakEvenAfterOneAtr() && candles.get(i - 1).low().doubleValue() <= breakEvenTrigger)
+                    stop = Math.min(stop, entry);
+                if (high >= stop) {
+                    boolean atBreakEven = config.breakEvenAfterOneAtr() && stop == entry;
+                    exit = (atBreakEven ? Math.max(open, stop) : stop) * (1 + config.slippage());
+                    reason = atBreakEven ? (open > stop ? "BREAKEVEN_STOP_GAP" : "BREAKEVEN_STOP") : "STOP";
+                }
                 else if (low <= target) { exit = target * (1 - config.slippage()); reason = "TARGET"; }
                 else if (CrossoverSignalPolicy.decision(candles, i - 1, strategy) == CrossoverSignalPolicy.Decision.BUY) {
                     exit = open * (1 + config.slippage()); reason = "BULLISH_CROSS";
@@ -62,17 +69,19 @@ public final class ShortReplayBacktester {
                     if (Double.isFinite(trail)) stop = Math.min(stop, trail);
                 }
             }
-            if (qty == 0 && i > cooldownUntil && eligibleShortEntry(candles, i - 1, strategy, config)) {
+            if (qty == 0 && i > cooldownUntil && config.entrySpacingElapsed(entryIndex, i)
+                && eligibleShortEntry(candles, i - 1, strategy, config)) {
                 double fill = open * (1 - config.slippage());
                 double atr = atr(candles, i - 1, 14), distance = config.stopAtr() * atr;
                 stop = fill + distance;
-                target = fill - config.targetAtr() * atr;
+                target = fill - config.exitTargetAtr() * atr;
                 double riskPerUnit = stop * (1 + config.fee()) - fill * (1 - config.fee());
-                if (atr > 0 && riskPerUnit > 0) {
+                if (atr > 0 && riskPerUnit > 0 && config.targetCoversCosts(atr, candles.get(i - 1).close().doubleValue())) {
                     qty = Math.min((cash * config.riskPercent() / 100) / riskPerUnit,
                         cash / (fill * (1 + config.fee())));
                     if (qty > 0 && Double.isFinite(qty)) {
                         entry = fill; entryIndex = i; entryCost = qty * fill * config.fee();
+                        breakEvenTrigger = fill - atr;
                         entryAdx = adx(candles, i - 1, 14);
                         entryRsi = Indicators.rsi(candles.subList(0, i), 14).doubleValue();
                         entryRelativeVolume = relativeVolume(candles, i - 1);
@@ -113,7 +122,8 @@ public final class ShortReplayBacktester {
     private static boolean eligibleShortEntry(List<Candle> candles, int end, StrategyType strategy,
                                                BacktestConfig config) {
         int signalEnd = end - config.entryConfirmationCandles();
-        if (signalEnd < 0 || CrossoverSignalPolicy.decision(candles, signalEnd, strategy) != CrossoverSignalPolicy.Decision.EXIT)
+        if (signalEnd < 0 || (config.pullbackEntry() ? !pullbackShort(candles, signalEnd, strategy, config.pullbackRejection(), config.shallowPullback())
+            : CrossoverSignalPolicy.decision(candles, signalEnd, strategy) != CrossoverSignalPolicy.Decision.EXIT))
             return false;
         if (config.entryConfirmationCandles() > 0) {
             double close = candles.get(end).close().doubleValue();
@@ -142,6 +152,21 @@ public final class ShortReplayBacktester {
         if ((config.higherTimeframeTrend() || config.avoidBearishRegime()) && higherTrend(candles, end, strategy))
             return false;
         return true;
+    }
+
+    private static boolean pullbackShort(List<Candle> candles, int end, StrategyType strategy, boolean rejection, boolean shallow) {
+        if (end < 22) return false;
+        int fastPeriod = CrossoverSignalPolicy.fastPeriod(strategy);
+        double fast = Indicators.ema(candles.subList(0, end + 1), fastPeriod).doubleValue();
+        double slow = Indicators.ema(candles.subList(0, end + 1), CrossoverSignalPolicy.slowPeriod(strategy)).doubleValue();
+        double previousFast = Indicators.ema(candles.subList(0, end), fastPeriod).doubleValue();
+        Candle pullback = candles.get(end - 1);
+        double range = pullback.high().doubleValue() - pullback.low().doubleValue();
+        boolean rejected = !rejection || (range > 0 && pullback.close().doubleValue() <= pullback.high().doubleValue() - .75 * range);
+        double atr = atr(candles, end - 1, 14);
+        boolean depthOk = !shallow || pullback.high().doubleValue() - previousFast <= .5 * atr;
+        return fast < slow && pullback.high().doubleValue() >= previousFast && rejected && depthOk
+            && candles.get(end).close().doubleValue() < fast;
     }
 
     private static boolean momentumShort(List<Candle> candles, int end, StrategyType strategy) {
