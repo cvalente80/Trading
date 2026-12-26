@@ -39,7 +39,7 @@ public final class ShortReplayBacktester {
                     reason = atBreakEven ? (open > stop ? "BREAKEVEN_STOP_GAP" : "BREAKEVEN_STOP") : "STOP";
                 }
                 else if (low <= target) { exit = target * (1 - config.slippage()); reason = "TARGET"; }
-                else if (CrossoverSignalPolicy.decision(candles, i - 1, strategy) == CrossoverSignalPolicy.Decision.BUY) {
+                else if (!Boolean.getBoolean("research.disableCrossoverExit") && CrossoverSignalPolicy.decision(candles, i - 1, strategy) == CrossoverSignalPolicy.Decision.BUY) {
                     exit = open * (1 + config.slippage()); reason = "BULLISH_CROSS";
                 }
                 if (reason != null) {
@@ -70,7 +70,7 @@ public final class ShortReplayBacktester {
                 }
             }
             if (qty == 0 && i > cooldownUntil && config.entrySpacingElapsed(entryIndex, i)
-                && eligibleShortEntry(candles, i - 1, strategy, config)) {
+                && (Boolean.getBoolean("research.donchianEntry") ? donchianEntry(candles, i - 1) : eligibleShortEntry(candles, i - 1, strategy, config))) {
                 double fill = open * (1 - config.slippage());
                 double atr = atr(candles, i - 1, 14), distance = config.stopAtr() * atr;
                 stop = fill + distance;
@@ -165,6 +165,15 @@ public final class ShortReplayBacktester {
         if ((config.higherTimeframeTrend() || config.avoidBearishRegime()) && higherTrend(candles, end, strategy))
             return false;
         return true;
+    }
+
+    private static boolean donchianEntry(List<Candle> candles, int end) {
+        if (end < 20) return false;
+        double high = Double.NEGATIVE_INFINITY, low = Double.POSITIVE_INFINITY;
+        for (int j = end - 20; j < end; j++) { high = Math.max(high, candles.get(j).high().doubleValue()); low = Math.min(low, candles.get(j).low().doubleValue()); }
+        boolean longBreak = candles.get(end).high().doubleValue() > high && candles.get(end).close().doubleValue() > high;
+        boolean shortBreak = candles.get(end).low().doubleValue() < low && candles.get(end).close().doubleValue() < low;
+        return shortBreak && !longBreak;
     }
 
     private static boolean pullbackShort(List<Candle> candles, int end, StrategyType strategy, boolean rejection, boolean shallow) {

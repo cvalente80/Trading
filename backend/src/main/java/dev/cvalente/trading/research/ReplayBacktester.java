@@ -66,9 +66,8 @@ public final class ReplayBacktester {
                 !c.openTime().isAfter(candles.get(i-1).openTime())))
                 throw new IllegalArgumentException("Invalid or unordered candle at index " + i);
         }
-        long expectedInterval = strategy == StrategyType.DAY
-            ? BinancePublicMarketClient.intervalMillis("15m")
-            : BinancePublicMarketClient.intervalMillis("4h");
+        long expectedInterval = strategy == StrategyType.DAY ? BinancePublicMarketClient.intervalMillis("15m")
+            : (strategy == StrategyType.HOURLY ? BinancePublicMarketClient.intervalMillis("1h") : BinancePublicMarketClient.intervalMillis("4h"));
         CandleSeriesValidator.validate(candles, expectedInterval);
         double cash = initial, qty = 0, entry = 0, stop = 0, target = 0, entryCost = 0, positionEntryFee = 0;
         int entryIndex = -1;
@@ -106,7 +105,7 @@ public final class ReplayBacktester {
                     if (reason.contains("STOP")) cooldownUntil = i + config.cooldownAfterStopCandles();
                     qty = 0;
                 }
-                if (qty > 0 && CrossoverSignalPolicy.decision(candles, i - 1, strategy) == CrossoverSignalPolicy.Decision.EXIT) {
+                if (qty > 0 && !Boolean.getBoolean("research.disableCrossoverExit") && CrossoverSignalPolicy.decision(candles, i - 1, strategy) == CrossoverSignalPolicy.Decision.EXIT) {
                     double exit = open * (1 - slippage);
                     double gross = qty * exit, exitFee = gross * fee;
                     double pnl = gross - exitFee - entryCost;
@@ -131,8 +130,8 @@ public final class ReplayBacktester {
                 }
             }
             // Signals depend exclusively on the previous closed bar (i-1).
-            if (qty == 0 && i > 61 && i > cooldownUntil && config.entrySpacingElapsed(entryIndex, i)
-                && eligibleEntry(candles, i - 1, strategy, config)) {
+            if (qty == 0 && !Boolean.getBoolean("research.disableLongEntries") && i > 61 && i > cooldownUntil && config.entrySpacingElapsed(entryIndex, i)
+                && (Boolean.getBoolean("research.donchianEntry") ? donchianEntry(candles, i - 1) : eligibleEntry(candles, i - 1, strategy, config))) {
                 double atr = atr(candles, i-1, 14);
                 if (atr > 0 && config.targetCoversCosts(atr, candles.get(i - 1).close().doubleValue())) {
                     double fill = open * (1 + slippage);
@@ -248,6 +247,15 @@ public final class ReplayBacktester {
         if (config.higherTimeframeTrend() && !higherTrend(candles, end, strategy)) return false;
         if (config.avoidBearishRegime() && !higherTrend(candles, end, strategy)) return false;
         return true;
+    }
+
+    private static boolean donchianEntry(List<Candle> candles, int end) {
+        if (end < 20) return false;
+        double high = Double.NEGATIVE_INFINITY, low = Double.POSITIVE_INFINITY;
+        for (int j = end - 20; j < end; j++) { high = Math.max(high, candles.get(j).high().doubleValue()); low = Math.min(low, candles.get(j).low().doubleValue()); }
+        boolean longBreak = candles.get(end).high().doubleValue() > high && candles.get(end).close().doubleValue() > high;
+        boolean shortBreak = candles.get(end).low().doubleValue() < low && candles.get(end).close().doubleValue() < low;
+        return longBreak && !shortBreak;
     }
 
     private static boolean pullbackLong(List<Candle> candles, int end, StrategyType strategy, boolean rejection, boolean shallow) {

@@ -1,5 +1,85 @@
 # Registo de experiências de walk-forward
 
+## EXP-056 — Protocolo cross-sectional congelado
+
+Foi registado, antes da execução, o protocolo do EXP-056 para selecionar o ativo mais forte e o mais fraco entre BTCUSDT, ETHUSDT e SOLUSDT, usando ranking de retorno de 20 candles, rebalanceamento horário, desempates fixos, no máximo uma posição long e uma short e risco máximo simultâneo de 0,50%. A referência, custos, execução e gate OOS também ficaram fixados. Nenhum replay foi executado nesta etapa. Detalhes em [protocolo do EXP-056](exp-056-cross-sectional/protocolo.md).
+
+## EXP-055 — Tendência em 1h a partir dos candles de 15m
+
+O runner foi corrigido para comparar a referência em 15m com a candidata nos candles 1h agregados deterministicamente. A candidata obteve no OOS `−0,95%`, expectancy média `−10,07`, PF médio `0,172`, drawdown máximo `1,07%`, `10` trades e fees `12,70`. Falhou retorno, expectancy e PF; foi rejeitada e a configuração operacional permaneceu inalterada. Detalhes em [EXP-055](exp-055-1h-trend/resultado.md).
+
+## EXP-055 — Protocolo de tendência em 1h congelado
+
+Foi registado, antes da execução, o protocolo do EXP-055 para agregar deterministicamente candles de 15m em candles UTC de 1h e testar EMA 20/50, stop `2 ATR` e alvo `4 ATR`. Foram congeladas as regras de agregação, execução intrabar, períodos, custos, sizing e gate OOS. Nenhum replay foi executado nesta etapa. Detalhes em [protocolo do EXP-055](exp-055-1h-trend/protocolo.md).
+
+## EXP-054 — Breakout Donchian com saída estrutural
+
+Foi executado o protocolo congelado do breakout Donchian de 20 candles, ATR(14), stop `2 ATR` e alvo `4 ATR`, comparado com a referência EMA 9/21. No OOS, a candidata obteve `−3,95%`, expectancy média `−1,28`, PF médio `0,864`, drawdown máximo `5,96%`, `338` trades, fees `763,02` e turnover estimado `763.016,56`. Falhou todos os critérios do gate OOS e foi rejeitada. Detalhes em [EXP-054](exp-054-donchian-breakout/resultado.md).
+
+## EXP-054 — Protocolo Donchian congelado
+
+O protocolo do EXP-054 foi registado antes da execução. A hipótese muda a arquitetura para breakout Donchian de 20 candles, com ATR(14), stop `2 ATR`, alvo `4 ATR`, regras intrabar explícitas e os mesmos candles, períodos, execução, custos, sizing e gate OOS do estudo anterior. Nenhum replay foi executado nesta etapa. Detalhes em [protocolo do EXP-054](exp-054-donchian-breakout/protocolo.md).
+
+## Validação temporal da variante short-only do EXP-053
+
+Uma validação mensal independente, com todos os parâmetros congelados, não confirmou a promoção. A candidata foi negativa em maio (`−3,50%`), junho (`−1,44%`) e julho (`−0,99%`), e só agosto foi positivo (`+0,86%`). Agregada nos quatro meses, obteve `−5,08%`, expectancy média `−2,25`, PF médio `0,788`, drawdown máximo `3,73%` e `239` trades. O resultado do EXP-053 foi considerado dependente da janela; a variante short-only não deve ser promovida. Detalhes em [validação temporal](temporal-validation-short-only/resultado.md).
+
+## EXP-053 — Short-only sem saída por cruzamento
+
+Foi testada a variante short-only sem saída por cruzamento contra a referência long+short sem saída por cruzamento, mantendo os mesmos candles, períodos, execução, custos e sizing. No OOS, a candidata obteve `+0,86%`, expectancy média `+1,01`, PF médio `1,207`, drawdown máximo `2,45%`, `66` trades, fees `160,17` e turnover estimado `160.171,63`. Passou os quatro critérios do gate OOS. A configuração operacional não foi alterada automaticamente; a candidata fica recomendada para revisão de robustez antes de eventual promoção. Detalhes em [EXP-053](exp-053-short-only-no-crossover/resultado.md).
+
+## EXP-052 — Remoção da saída por cruzamento contrário
+
+Foi testada a remoção das saídas `BEARISH_CROSS`/`BULLISH_CROSS`, mantendo a referência, candles, períodos, execução, sizing, fees, slippage e gate OOS. No OOS, a candidata obteve `−1,15%`, expectancy média `−1,16`, PF médio `0,882`, drawdown máximo `2,45%`, `116` trades, fees `278,50` e turnover estimado `278.495,73`. Melhorou face à referência, mas falhou retorno, expectancy e PF; foi rejeitada e a configuração operacional permaneceu inalterada. Detalhes em [EXP-052](exp-052-no-crossover-exit/resultado.md).
+
+## Encerramento da família `minTargetCostMultiple`
+
+A família EXP-047–EXP-051 foi encerrada sem promoção. Os múltiplos de `5,0` a `9,0` reduziram trades, fees e drawdown, mas nenhum passou o gate OOS de retorno líquido positivo, expectancy positiva e profit factor acima de `1`. Foi feita uma decomposição diagnóstica por símbolo, direção, tipo de saída e regime antes de escolher o EXP-052. Detalhes em [encerramento da família](target-cost-family-closure.md).
+
+## EXP-051 — Filtro de alvo mínimo a 9× o custo
+
+Foi testado `minTargetCostMultiple = 9,0` contra a referência `2,0`, mantendo os mesmos candles, janelas, execução, custos e sizing. No OOS, a candidata obteve `−0,33%`, expectancy média `−2,75`, PF médio `0,843`, drawdown máximo `1,10%`, `28` trades, fees `36,20` e turnover estimado `36.199,36`. Falhou retorno, expectancy e PF; foi rejeitada e a configuração operacional permaneceu inalterada. Detalhes em [EXP-051](exp-051-target-cost-9x/resultado.md).
+
+## EXP-050 — Filtro de alvo mínimo a 8× o custo
+
+Foi testado `minTargetCostMultiple = 8,0` contra a referência `2,0`, mantendo os mesmos dados, janelas, custos e sizing. No OOS, a candidata obteve `−0,21%`, expectancy média `−0,06`, PF médio `0,976`, drawdown máximo `1,29%`, `37` trades, fees `51,33` e turnover estimado `51.330,56`. Falhou retorno, expectancy e PF; foi rejeitada e a configuração operacional permaneceu inalterada. Detalhes em [EXP-050](exp-050-target-cost-8x/resultado.md).
+
+## EXP-049 — Filtro de alvo mínimo a 7× o custo
+
+Foi testado `minTargetCostMultiple = 7,0` contra a referência `2,0`, mantendo os mesmos dados, janelas, custos e sizing. No OOS, a candidata obteve `−0,32%`, expectancy média `+0,66`, PF médio `1,281`, drawdown máximo `1,76%`, `48` trades, fees `71,52` e turnover estimado `71.519,37`. Passou expectancy, PF e drawdown, mas falhou retorno líquido positivo; foi rejeitada e a configuração operacional permaneceu inalterada. Detalhes em [EXP-049](exp-049-target-cost-7x/resultado.md).
+
+## EXP-048 — Filtro de alvo mínimo a 6× o custo
+
+Foi testado `minTargetCostMultiple = 6,0` contra a referência `2,0`, mantendo os mesmos dados, janelas, custos e sizing. No OOS, a candidata obteve `−0,50%`, expectancy média `+0,99`, PF médio `1,602`, drawdown máximo `2,49%`, `68` trades, fees `113,38` e turnover estimado `113.384,28`. Passou expectancy, PF e drawdown, mas falhou retorno líquido positivo; foi rejeitada e a configuração operacional permaneceu inalterada. Detalhes em [EXP-048](exp-048-target-cost-6x/resultado.md).
+
+## EXP-047 — Filtro de alvo mínimo a 5× o custo
+
+Foi testado `minTargetCostMultiple = 5,0` contra a referência `2,0`, mantendo os mesmos dados, janelas, custos e sizing. No OOS, a candidata obteve `−1,46%`, expectancy média `−1,02`, PF médio `0,917`, drawdown máximo `2,58%`, `85` trades, fees `154,08` e turnover estimado `154.082,42`. Falhou retorno, expectancy e PF; foi rejeitada e a configuração operacional permaneceu inalterada. Detalhes em [EXP-047](exp-047-target-cost-5x/resultado.md).
+
+## EXP-046 — Espaçamento mínimo de 1 vela entre entradas
+
+Foi testado `minEntrySpacingCandles = 1` contra a referência `0`, mantendo os mesmos dados, janelas, custos e sizing. No OOS, a candidata reproduziu a referência: `−3,64%`, expectancy média `−2,22`, PF médio `0,683`, drawdown máximo `3,18%`, `162` trades, fees `406,61` e turnover estimado `406.605,96`. Falhou retorno, expectancy e PF; foi rejeitada e a configuração operacional permaneceu inalterada. Detalhes em [EXP-046](exp-046-entry-spacing-1/resultado.md).
+
+## EXP-045 — Espaçamento mínimo de 2 velas entre entradas
+
+Foi testado `minEntrySpacingCandles = 2` contra a referência `0`, mantendo os mesmos dados, janelas, custos e sizing. No OOS, a candidata reproduziu a referência: `−3,64%`, expectancy média `−2,22`, PF médio `0,683`, drawdown máximo `3,18%`, `162` trades, fees `406,61` e turnover estimado `406.605,96`. Falhou retorno, expectancy e PF; foi rejeitada e a configuração operacional permaneceu inalterada. Detalhes em [EXP-045](exp-045-entry-spacing-2/resultado.md).
+
+## EXP-044 — Espaçamento mínimo de 3 velas entre entradas
+
+Foi testado `minEntrySpacingCandles = 3` contra a referência `0`, mantendo os mesmos dados, janelas, custos e sizing. No OOS, a candidata obteve `−3,75%`, expectancy média `−2,30`, PF médio `0,672`, drawdown máximo `3,18%`, `160` trades, fees `400,80` e turnover estimado `400.799,52`. Falhou retorno, expectancy e PF; foi rejeitada e a configuração operacional permaneceu inalterada. Detalhes em [EXP-044](exp-044-entry-spacing-3/resultado.md).
+
+## EXP-043 — Espaçamento mínimo de 6 velas entre entradas
+
+Foi testado `minEntrySpacingCandles = 6` contra a referência `0`, mantendo os mesmos dados, janelas, custos e sizing. No OOS, a candidata obteve `−3,67%`, expectancy média `−2,30`, PF médio `0,673`, drawdown máximo `3,18%`, `153` trades, fees `384,20` e turnover estimado `384.201,44`. Falhou retorno, expectancy e PF; foi rejeitada e a configuração operacional permaneceu inalterada. Detalhes em [EXP-043](exp-043-entry-spacing-6/resultado.md).
+
+## EXP-042 — Espaçamento mínimo de 12 velas entre entradas
+
+Foi testado `minEntrySpacingCandles = 12` contra a referência `0`, mantendo os mesmos dados, janelas, custos e sizing. No OOS, a candidata obteve `−3,88%`, expectancy média `−2,87`, PF médio `0,603`, drawdown máximo `2,91%`, `132` trades, fees `334,10` e turnover estimado `334.097,61`. Falhou retorno, expectancy e PF; foi rejeitada e a configuração operacional permaneceu inalterada. Detalhes em [EXP-042](exp-042-entry-spacing-12/resultado.md).
+
+## EXP-041 — Espaçamento mínimo de 24 velas entre entradas
+
+Foi testado `minEntrySpacingCandles = 24` contra a referência `0`, mantendo os mesmos dados, janelas, custos e sizing. No OOS, a candidata obteve `−2,90%`, expectancy média `−2,43`, PF médio `0,657`, drawdown máximo `2,59%`, `117` trades, fees `295,40` e turnover estimado `295.403,78`. Falhou retorno, expectancy e PF; foi rejeitada e a configuração operacional permaneceu inalterada. Detalhes em [EXP-041](exp-041-entry-spacing-24/resultado.md).
+
 ## EXP-040 — Filtro de alvo mínimo a 4× o custo
 
 Foi testado `minTargetCostMultiple = 4,0` contra a referência `2,0`, mantendo os mesmos dados, janelas, custos e sizing. No OOS, a candidata obteve `−1,82%`, expectancy média `−1,35`, PF médio `0,874`, drawdown máximo `3,18%`, `118` trades, fees `246,53` e turnover estimado `246.534,77`. Falhou retorno, expectancy e PF; foi rejeitada e a configuração operacional permaneceu inalterada. Detalhes em [EXP-040](exp-040-target-cost-4x/resultado.md).
